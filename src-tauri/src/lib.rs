@@ -18,8 +18,8 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .setup(|app| {
             // Initialize storage service and add to app state
-            let storage_service =
-                StorageService::new(app.handle()).expect("Failed to initialize storage service");
+            let storage_service = StorageService::new(app.handle())
+                .map_err(|error| format!("Failed to initialize storage service: {error}"))?;
             let prefs = storage_service.startup_preferences();
             let health = native_reminders::Health::default();
             let reminders = native_reminders::desktop(app.handle().clone(), health.clone())?;
@@ -75,7 +75,8 @@ pub fn run() {
         builder = builder.plugin(tauri_plugin_opener::init());
     }
 
-    builder
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+    if let Err(error) = builder.run(tauri::generate_context!()) {
+        eprintln!("Tempus Ring failed to run: {error}");
+        std::process::exit(1);
+    }
 }
