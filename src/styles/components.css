@@ -234,39 +234,6 @@
 }
 
 /* ==============================================
-   主题特定修饰符 - Theme-specific Modifiers
-   ============================================== */
-
-/* Cloudlight 主题修饰符 */
-.timer--cloudlight .timer__display {
-  background: var(--clock-gradient);
-  border: 8px solid var(--border-color);
-}
-
-.timer--cloudlight .timer__hand {
-  background: #ef4444;
-  box-shadow: 0 1px 2px rgba(239, 68, 68, 0.3);
-}
-
-.timer--cloudlight .timer__center-dot {
-  background: #1f2937;
-}
-
-/* Nightfall 主题修饰符 */
-.timer--nightfall .timer__hand {
-  box-shadow: var(--accent-glow);
-}
-
-.timer--nightfall .timer__center-dot {
-  box-shadow: var(--center-dot-glow);
-}
-
-/* Dawn & Dusk 主题修饰符 */
-.timer--dawn-dusk .timer__display {
-  background: var(--dawn-gradient);
-}
-
-/* ==============================================
    动画系统 - Animation System
    ============================================== */
 
@@ -311,10 +278,6 @@
 
 /* 小屏设备适配 */
 @media (max-width: 399px) {
-  .timer__text {
-    font-size: var(--time-font-size-small);
-  }
-
   .control-panel {
     gap: calc(var(--button-gap) * 0.75);
   }
@@ -336,33 +299,8 @@
   }
 }
 
-/* 移动设备适配 */
-@media (min-width: 400px) and (max-width: 767px) {
-  .timer__text {
-    font-size: var(--time-font-size-mobile);
-  }
-}
-
-/* 大屏设备适配 */
-@media (min-width: 768px) and (max-width: 1199px) {
-  .timer__text {
-    font-size: var(--time-font-size-large);
-  }
-}
-
-/* 超大屏设备适配 */
-@media (min-width: 1200px) {
-  .timer__text {
-    font-size: var(--time-font-size-xl);
-  }
-}
-
 /* 减少动画偏好 */
 @media (prefers-reduced-motion: reduce) {
-  .timer__hand {
-    transition: none;
-  }
-
   .animate-pulse-glow {
     animation: none;
   }

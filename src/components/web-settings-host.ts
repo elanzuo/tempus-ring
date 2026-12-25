@@ -1,4 +1,3 @@
-import '@/styles/settings-panel.css';
 import type { SettingsService } from '../services/settings-service';
 import type { ReminderControls } from '../types/reminder-types';
 import type { SettingsSnapshot } from '../types/settings-types';

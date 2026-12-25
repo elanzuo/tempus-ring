@@ -49,7 +49,9 @@ test('dedicated settings loads its own layout without mounting the timer', async
   expect(colors).toEqual([night, ['rgb(24, 24, 27)', 'rgb(255, 255, 255)'], night]);
 });
 
-test('compact timer respects reduced motion and hides editing controls in print', async ({ page }) => {
+test('compact timer respects reduced motion and hides editing controls in print', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 350, height: 500 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
@@ -62,4 +64,28 @@ test('compact timer respects reduced motion and hides editing controls in print'
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('#settings-panel')).toBeHidden();
   await expect(page.locator('#timer-display')).toBeVisible();
+});
+
+test('compact main window resolves layout tokens and owns its feedback banner', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 350, height: 500 });
+  await page.goto('/');
+  await expect(page.locator('#start-btn')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.settings-feedback--banner')).toHaveCSS('position', 'fixed');
+  const missing = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    return [
+      '--spacing-xs',
+      '--spacing-sm',
+      '--spacing-md',
+      '--spacing-lg',
+      '--spacing-xl',
+      '--ui-font-size-xs',
+      '--ui-font-size-sm',
+      '--ui-font-size-base',
+    ].filter((name) => !root.getPropertyValue(name).trim());
+  });
+  expect(missing).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(350);
 });

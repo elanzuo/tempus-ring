@@ -156,10 +156,6 @@
   animation: rotate-clockwise var(--animation-duration) linear infinite;
 }
 
-[data-state='paused'] .timer-elements {
-  animation-play-state: paused;
-}
-
 [data-progress='100'] .timer-completion {
   animation: pulse-glow 1s ease-in-out 3;
 }
