@@ -215,7 +215,8 @@ export class MainSettingsWindowBridge {
 
   private windowLost() {
     this.activeId = null;
-    this.pendingClose = true;
+    // A restore already in progress is itself the close attempt.
+    this.pendingClose = this.latest?.status !== 'restoring';
     this.finishPendingClose();
   }
 
@@ -267,10 +268,11 @@ export class MainSettingsWindowBridge {
           .then(() => this.transport.closeWindow(id))
           .catch((error) => console.error('Failed to close settings window', error));
       }
+    } else if (this.pendingClose) {
+      // canDiscard survives retries and failed saves until the draft is closed.
+      this.finishPendingClose();
     } else if (!wasOpen || (snapshot.canDiscard && !snapshot.busy && this.activeId === null)) {
       this.showWindow();
-    } else {
-      this.finishPendingClose();
     }
   }
 

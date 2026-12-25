@@ -370,3 +370,50 @@ it('keeps the draft when only focusing an existing window fails', async () => {
   await s.destroyed();
   expect(s.settings.cancel).toHaveBeenCalledOnce();
 });
+
+it.each(['retry', 'save'] as const)(
+  'honors a pending native close after %s in the recovery window',
+  async (operation) => {
+    const s = nativeSession();
+    const recovery = { canDiscard: true, error: new SettingsError('restore') };
+    s.render(recovery);
+    await vi.waitFor(() => expect(s.openWindow).toHaveBeenCalledOnce());
+
+    const pending: Partial<SettingsSnapshot> =
+      operation === 'retry'
+        ? { ...recovery, retrying: ['notifications'] }
+        : { canDiscard: true, status: 'saving', busy: true };
+    s.render(pending);
+    await s.destroyed();
+    s.render(pending);
+    expect(s.settings.cancel).not.toHaveBeenCalled();
+
+    s.render(
+      operation === 'retry' ? recovery : { canDiscard: true, error: new SettingsError('save') }
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(s.openWindow).toHaveBeenCalledOnce();
+    expect(s.settings.cancel).toHaveBeenCalledOnce();
+    s.render({ ...recovery, status: 'restoring', busy: true });
+    if (operation === 'retry') {
+      s.render({ status: 'closed', draft: null });
+      await Promise.resolve();
+      expect(s.openWindow).toHaveBeenCalledOnce();
+    } else {
+      s.render(recovery);
+      await vi.waitFor(() => expect(s.openWindow).toHaveBeenCalledTimes(2));
+    }
+    expect(s.settings.cancel).toHaveBeenCalledOnce();
+  }
+);
+
+it('reopens recovery without a second cancel if the window closes during restoration', async () => {
+  const s = nativeSession();
+  s.render();
+  await vi.waitFor(() => expect(s.openWindow).toHaveBeenCalledOnce());
+  s.render({ status: 'restoring', busy: true });
+  await s.destroyed();
+  s.render({ canDiscard: true, error: new SettingsError('restore') });
+  await vi.waitFor(() => expect(s.openWindow).toHaveBeenCalledTimes(2));
+  expect(s.settings.cancel).not.toHaveBeenCalled();
+});
