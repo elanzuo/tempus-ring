@@ -1,0 +1,380 @@
+/* Timer Components - Core timer display styles */
+/* CSS-driven styling with minimal JavaScript dependency */
+
+/* Timer display container - optimized for 350px window */
+.timer-display {
+  position: relative;
+  border-radius: var(--radius-full);
+  transition: all var(--duration-slow) var(--ease-out);
+  border-width: var(--ring-width, 8px);
+  border-style: solid;
+  border-color: var(--border-color);
+  background-color: var(--surface-color);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  contain: layout style paint;
+  max-width: var(--timer-size, 260px); /* Prevent oversizing in small window */
+  max-height: var(--timer-size, 260px);
+  margin: 0 auto; /* Center the timer */
+}
+
+/* Time text display */
+.timer-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-family-mono);
+  font-weight: 700;
+  font-size: var(--time-font-size);
+  color: var(--text-primary);
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  letter-spacing: -0.025em;
+  line-height: 1;
+  z-index: var(--z-raised);
+}
+
+/* Time display variants - Optimized spacing for better hierarchy */
+.timer-time-large {
+  font-size: var(--time-font-size-large);
+  font-weight: 700;
+  color: var(--text-primary);
+  font-family: var(--font-family-mono);
+  margin-top: calc(var(--timer-element-gap) * 0.75); /* Reduced spacing for large display */
+  line-height: 1;
+}
+
+/* Progress ring - animated progress indicator */
+/* Performance optimizations */
+.timer-display,
+.timer-progress-ring,
+.timer-hand {
+  will-change: transform;
+}
+
+.timer-progress-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  border-width: var(--ring-width, 8px);
+  border-style: solid;
+  border-color: transparent;
+  border-top-color: var(--accent-color);
+  transform-origin: center;
+  transition: transform var(--duration-normal) var(--ease-out);
+  z-index: var(--z-base);
+}
+
+/* CSS-driven progress rotation */
+.timer-progress-ring.dynamic {
+  transform: rotate(calc(var(--rotation, 0deg)));
+}
+
+/* Progress ring states */
+.timer-progress-ring[data-state='running'] {
+  animation: rotate-clockwise var(--animation-duration) linear infinite;
+}
+
+.timer-progress-ring[data-state='paused'] {
+  animation-play-state: paused;
+}
+
+.timer-progress-ring[data-progress='100'] {
+  animation: pulse-glow 1s ease-in-out 3;
+}
+
+/* Timer tick marks */
+.timer-tick {
+  position: absolute;
+  background-color: var(--tick-color, var(--secondary-color));
+  transform-origin: bottom center;
+  border-radius: 0.5px;
+  opacity: 0.8;
+}
+
+.timer-tick-major {
+  background-color: var(--major-tick-color, var(--primary-color));
+  width: 2px;
+  height: var(--major-tick-length, 12px);
+  opacity: 1;
+}
+
+.timer-tick-minor {
+  background-color: var(--tick-color, var(--secondary-color));
+  width: 1px;
+  height: var(--tick-length, 8px);
+}
+
+/* Timer hands for clock-style display */
+.timer-hand {
+  position: absolute;
+  background-color: var(--accent-color);
+  transform-origin: bottom center;
+  transition: transform var(--duration-normal) var(--ease-linear);
+  border-radius: 1px;
+  z-index: var(--z-raised);
+}
+
+.timer-hand-hour {
+  width: var(--hand-width, 2px);
+  height: calc(var(--hand-length, 45%) * 0.6);
+}
+
+.timer-hand-minute {
+  width: var(--hand-width, 2px);
+  height: var(--hand-length, 45%);
+}
+
+/* CSS-driven hand rotation */
+.timer-hand.dynamic,
+.timer-hand.timer-progress-dynamic {
+  transform: translateX(-50%) rotate(var(--rotation, 0deg));
+}
+
+/* Enhanced dynamic hand styling with data attributes */
+.timer-hand[data-animation-state='running'] {
+  transition: transform var(--hand-transition, 1s linear);
+}
+
+.timer-hand[data-animation-state='paused'] {
+  transition: none;
+}
+
+/* Center dot for clock displays */
+.timer-center-dot {
+  position: absolute;
+  border-radius: var(--radius-full);
+  width: var(--center-dot-size, 12px);
+  height: var(--center-dot-size, 12px);
+  background-color: var(--accent-color);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: calc(var(--z-raised) + 1);
+  box-shadow: var(--center-dot-glow, none);
+}
+
+/* Intensity-based styling using CSS variables */
+.timer-intensity-effects {
+  --computed-intensity: calc(var(--intensity, 0) * 1.2);
+  --intensity-color: hsl(0, calc(60% + var(--computed-intensity) * 20%), calc(55% - var(--computed-intensity) * 10%));
+
+  background-color: var(--intensity-color);
+  box-shadow: 0 1px 2px rgba(239, 68, 68, calc(0.3 + var(--computed-intensity) * 0.2));
+}
+
+/* State display components */
+.timer-state-minimal {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  text-align: center;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+}
+
+/* Session counter components */
+.timer-session-minimal {
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  margin-top: var(--spacing-sm);
+}
+
+/* Progress text display */
+.timer-progress-text {
+  font-size: var(--font-size-sm);
+  text-align: center;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* Session dots display - Enhanced visibility and positioning */
+.timer-session-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem; /* 6px - more compressed gap for tighter layout */
+  padding: 0.25rem; /* 4px - minimal padding */
+  margin-top: 0.25rem; /* 4px - minimal top margin */
+  margin-bottom: 0.375rem; /* 6px - reduced bottom margin */
+  flex-wrap: wrap; /* Allow wrapping for more dots if needed */
+  max-width: 200px; /* Constrain width to prevent excessive stretching */
+  flex-shrink: 0; /* Prevent dots from being squeezed out */
+  min-height: 24px; /* Further reduced minimum height - 24px */
+  position: relative; /* Ensure proper positioning */
+  z-index: 1; /* Bring to front */
+}
+
+.timer-dot {
+  width: 14px; /* Balanced size for compact layout */
+  height: 14px; /* Balanced size for compact layout */
+  border-radius: var(--radius-full);
+  border: 2px solid var(--border-color);
+  background-color: transparent;
+  transition: all var(--duration-normal) var(--ease-out);
+  position: relative;
+  flex-shrink: 0; /* Prevent dots from shrinking */
+  opacity: 1; /* Ensure visibility */
+  display: block;
+}
+
+.timer-dot.completed {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+.timer-dot.current {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+  animation: pulse-glow 2s ease-in-out infinite;
+  box-shadow: 0 0 8px var(--accent-color);
+}
+
+.timer-dot.remaining {
+  background-color: transparent;
+  border-color: var(--border-color);
+}
+
+/* High contrast mode adjustments for dots */
+@media (prefers-contrast: high) {
+  .timer-dot {
+    border-width: 3px;
+    width: 18px; /* Slightly larger in high contrast mode */
+    height: 18px;
+  }
+
+  .timer-dot.completed,
+  .timer-dot.current {
+    border-color: var(--text-primary);
+    background-color: var(--text-primary);
+  }
+
+  .timer-dot.remaining {
+    border-color: var(--text-secondary);
+  }
+}
+
+/* Reduced motion preferences for dots */
+@media (prefers-reduced-motion: reduce) {
+  .timer-dot.current {
+    animation: none;
+    box-shadow: 0 0 4px var(--accent-color);
+  }
+}
+
+/* Dynamic content using data attributes */
+[data-timer-state='work'] .timer-display {
+  border-color: var(--accent-color);
+}
+
+[data-timer-state='break'] .timer-display {
+  border-color: var(--success-color);
+}
+
+[data-timer-state='paused'] .timer-display {
+  border-color: var(--warning-color);
+}
+
+[data-timer-state='running'] .timer-progress-ring {
+  animation: rotate-clockwise var(--animation-duration) linear infinite;
+}
+
+[data-timer-state='paused'] .timer-progress-ring {
+  animation-play-state: paused;
+}
+
+/* Progress-based animations using data attributes */
+[data-progress='100'] .timer-center-dot,
+.timer-center-dot[data-progress='100'] {
+  animation: pulse-glow 1s ease-in-out 3;
+}
+
+.timer-center-dot[data-progress] {
+  --progress-value: attr(data-progress number, 0);
+}
+
+/* High progress state (>90%) */
+.timer-center-dot.animate-pulse-glow {
+  animation: pulse-glow 1s ease-in-out infinite;
+}
+
+/* Container state-based styling */
+[data-timer-state='running'] {
+  --animation-state: 'running';
+}
+
+[data-timer-state='paused'] {
+  --animation-state: 'paused';
+}
+
+[data-timer-state='idle'] {
+  --animation-state: 'idle';
+}
+
+/* High contrast mode adjustments */
+@media (prefers-contrast: high) {
+  .timer-display {
+    border-width: calc(var(--ring-width, 8px) + 2px);
+  }
+
+  .timer-tick-minor,
+  .timer-tick-major {
+    background-color: var(--text-primary);
+    opacity: 1;
+  }
+
+  .timer-text {
+    font-weight: 800;
+    text-shadow: 0 0 2px var(--background-color);
+  }
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 640px) {
+  .timer-session-dots {
+    gap: 0.5rem; /* 8px - tighter for mobile */
+    padding: var(--timer-element-gap);
+    max-width: 180px; /* Slightly narrower on mobile */
+  }
+
+  .timer-dot {
+    width: 12px; /* Smaller for mobile screens */
+    height: 12px;
+  }
+}
+
+/* Ultra-small screen adjustments */
+@media (max-width: 480px) {
+  .timer-session-dots {
+    gap: 0.375rem; /* 6px - very tight for small screens */
+    padding: calc(var(--timer-element-gap) * 0.75);
+    max-width: 160px; /* Further constrain width */
+  }
+
+  .timer-dot {
+    width: 10px; /* Very small for ultra-compact screens */
+    height: 10px;
+  }
+}
+
+/* Reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  #timer-display .timer-progress-ring,
+  #timer-display .timer-hand {
+    animation: none;
+    transition: none;
+  }
+
+  .timer-display {
+    transition: border-color var(--duration-normal) var(--ease-out);
+  }
+}

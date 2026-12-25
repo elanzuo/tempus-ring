@@ -1,0 +1,15 @@
+[
+  {"name":"whole numeric values","valid":true,"record":{"completedPomodoros":1.0,"totalWorkTime":60.0,"totalBreakTime":15.0}},
+  {"name":"fractional seconds in totals","valid":false,"record":{"totalWorkTime":60.2}},
+  {"name":"duplicate work","valid":false,"record":{"total_work_time":99}},
+  {"name":"duplicate break","valid":false,"record":{"total_break_time":15}},
+  {"name":"duplicate count with null","valid":false,"record":{"completed_pomodoros":null}},
+  {"name":"duplicate start","valid":false,"session":{"start_time":"2024-02-29T12:00:00Z"}},
+  {"name":"duplicate end","valid":false,"session":{"end_time":null}},
+  {"name":"duplicate phase","valid":false,"session":{"session_type":"short_break"}},
+  {"name":"positional day","valid":false,"dayArray":["id","2024-02-29",1,60,15,[]]},
+  {"name":"positional session","valid":false,"sessionArray":["2024-02-29T12:00:00Z","2024-02-29T12:01:00Z","work",true]},
+  {"name":"leap second","valid":false,"session":{"startTime":"2016-12-31T23:59:60Z"}},
+  {"name":"space separator","valid":false,"session":{"startTime":"2024-02-29 12:00:00Z"}},
+  {"name":"invalid offset","valid":false,"session":{"startTime":"2024-02-29T12:00:00+24:00"}}
+]

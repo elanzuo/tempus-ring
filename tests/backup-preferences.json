@@ -1,0 +1,27 @@
+{
+  "preferences": {
+    "theme": "dawn-dusk",
+    "language": "zh-TW",
+    "workDuration": 65.0,
+    "shortBreakDuration": 9,
+    "longBreakDuration": 7200,
+    "sessionsUntilLongBreak": 10,
+    "autoStartBreaks": true,
+    "autoStartPomodoros": false,
+    "notificationsEnabled": false,
+    "soundEnabled": true,
+    "volume": 0.5
+  },
+  "positional": ["dawn-dusk", "zh-TW", 65, 9, 7200, 10, true, false, true, false, 0.5],
+  "invalidOverrides": [
+    { "theme": "unknown" },
+    { "language": "xx" },
+    { "language": "zh" },
+    { "workDuration": 7201 },
+    { "workDuration": 1.5 },
+    { "sessionsUntilLongBreak": 0 },
+    { "autoStartBreaks": "true" },
+    { "volume": 1.1 },
+    { "work_duration": 90 }
+  ]
+}

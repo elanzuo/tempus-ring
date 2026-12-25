@@ -1,0 +1,242 @@
+/* ==============================================
+   Section cards & inline form rows
+   ============================================== */
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background-color: var(--settings-surface-muted, var(--surface-muted));
+  border-radius: 10px;
+  border: 1px solid var(--settings-border-color, var(--border-color));
+  scroll-margin-top: 0.5rem;
+}
+
+.settings-section-title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--settings-text-primary, var(--text-primary));
+  border-bottom: 1px solid var(--settings-border-color, var(--border-color));
+  padding-bottom: 0.45rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.settings-section-icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  color: var(--accent-color);
+  flex-shrink: 0;
+}
+
+.settings-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2rem;
+}
+
+.settings-row--with-description,
+.settings-row--toggle {
+  align-items: flex-start;
+  padding: 0.25rem 0;
+}
+
+.settings-row-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.settings-label,
+.settings-modal .settings-form .settings-label,
+.settings-window-shell .settings-form .settings-label {
+  display: flex;
+  align-items: center;
+  text-shadow: none;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--settings-text-primary, var(--text-primary));
+}
+
+.settings-label-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.settings-description {
+  font-size: 0.72rem;
+  color: var(--settings-text-muted, var(--text-muted));
+  line-height: 1.38;
+}
+
+/* ==============================================
+   Select & Number Inputs (theme-aware chevron)
+   ============================================== */
+
+.settings-select-wrap {
+  position: relative;
+  flex: 0 0 11rem;
+  max-width: 58%;
+}
+
+.settings-select-wrap::after {
+  content: '';
+  position: absolute;
+  right: 0.6875rem;
+  top: 50%;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1.75px solid var(--select-chevron, var(--text-secondary, #64748b));
+  border-bottom: 1.75px solid var(--select-chevron, var(--text-secondary, #64748b));
+  transform: translateY(-65%) rotate(45deg);
+  pointer-events: none;
+}
+
+.settings-select {
+  width: 100%;
+  padding: 0.4rem 2rem 0.4rem 0.6875rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong, var(--border-color));
+  background-color: var(--input-bg, var(--surface-color));
+  color: var(--settings-text-primary, var(--text-primary));
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.settings-input {
+  width: 100%;
+  padding: 0.375rem 0.625rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong, var(--border-color));
+  background-color: var(--input-bg, var(--surface-color));
+  color: var(--settings-text-primary, var(--text-primary));
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.settings-input--compact {
+  width: 4.75rem;
+  text-align: center;
+}
+
+.settings-select:focus,
+.settings-input:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  box-shadow: var(--focus-ring);
+}
+
+.settings-select:disabled,
+.settings-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.settings-select:hover:not(:disabled),
+.settings-input:hover:not(:disabled) {
+  border-color: var(--text-muted);
+  background-color: var(--input-hover-bg, var(--input-bg));
+}
+
+.settings-input-container {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.settings-input-unit {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  min-width: 3rem;
+}
+
+/* ==============================================
+   Native Checkbox styled as a modern Toggle Switch
+   ============================================== */
+
+.settings-checkbox-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--settings-text-primary, var(--text-primary));
+  cursor: pointer;
+}
+
+.settings-checkbox-input {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.375rem;
+  height: 1.375rem;
+  margin-top: 0.1rem;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 9999px;
+  border: 1px solid var(--border-strong, var(--border-color));
+  background-color: var(--switch-track, var(--border-color));
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.settings-checkbox-input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 9999px;
+  background-color: var(--switch-thumb, #ffffff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.settings-checkbox-input:checked {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+.settings-checkbox-input:checked::after {
+  transform: translateX(1rem);
+}
+
+.settings-checkbox-input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.settings-checkbox-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

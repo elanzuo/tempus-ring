@@ -1,0 +1,332 @@
+/* Centralized theme color tokens shared by main window and settings window */
+
+/* ==============================================
+   Cloudlight Theme - Swiss Ceramic (Braun / Mondaine)
+   ============================================== */
+
+.theme-cloudlight {
+  color-scheme: light;
+
+  /* Core palette - ceramic white, deep charcoal, Swiss vermilion */
+  --primary-color: #18181b;
+  --secondary-color: #94a3b8;
+  --accent-color: #e53935;
+  --accent-hover: #c62828;
+  --accent-soft: rgba(229, 57, 53, 0.12);
+  --accent-contrast: #ffffff;
+
+  --background-color: #f1f3f6;
+  --body-background: linear-gradient(175deg, #fbfcfd 0%, #f1f3f6 52%, #e6eaef 100%);
+  --surface-color: #ffffff;
+  --surface-muted: #f5f6f8;
+  --input-bg: #ffffff;
+  --input-hover-bg: #f8f9fb;
+  --border-color: #e2e6ec;
+  --border-strong: #cbd5e1;
+
+  --text-color: #18181b;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+
+  /* Settings chrome tokens */
+  --settings-surface-bg: #ffffff;
+  --settings-surface-muted: #f5f6f8;
+  --settings-text-primary: #18181b;
+  --settings-text-secondary: #52525b;
+  --settings-text-muted: #71717a;
+  --settings-border-color: #e2e6ec;
+  --settings-sidebar-bg: #f5f6f8;
+  --settings-header-bg: #ffffff;
+  --settings-footer-bg: #f5f6f8;
+  --settings-overlay-bg: rgba(15, 23, 42, 0.4);
+  --switch-track: #d4d8df;
+  --switch-thumb: #ffffff;
+  --select-chevron: #52525b;
+
+  /* Button tokens */
+  --button-bg: #e7ebf0;
+  --button-hover: #dce1e8;
+  --button-text: #27272a;
+  --button-border: 1px solid rgba(15, 23, 42, 0.08);
+
+  --button-primary-bg: var(--accent-color);
+  --button-primary-hover: var(--accent-hover);
+  --button-primary-text: var(--accent-contrast);
+  --button-secondary-bg: #eef0f4;
+  --button-secondary-hover: #e2e6ec;
+  --button-secondary-text: #27272a;
+
+  --button-pause-bg: #e53935;
+  --button-pause-hover: #c62828;
+  --button-pause-text: #ffffff;
+
+  --button-resume-bg: #e53935;
+  --button-resume-hover: #c62828;
+  --button-resume-text: #ffffff;
+
+  --button-reset-bg: #eef0f4;
+  --button-reset-hover: #e2e6ec;
+  --button-reset-text: #3f3f46;
+
+  /* Elevation */
+  --shadow-color: rgba(15, 23, 42, 0.08);
+  --button-shadow: 0 2px 6px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff;
+  --button-hover-shadow: 0 6px 14px rgba(15, 23, 42, 0.1), inset 0 1px 0 #ffffff;
+  --primary-button-shadow: 0 6px 16px rgba(229, 57, 53, 0.26);
+
+  /* Dial */
+  --tick-color: #cbd5e1;
+  --major-tick-color: #18181b;
+  --clock-gradient: conic-gradient(
+    from 315deg,
+    #ffffff 0deg,
+    #eceff3 70deg,
+    #dce1e8 155deg,
+    #f2f4f7 240deg,
+    #ffffff 360deg
+  );
+  --clock-inner-bg: radial-gradient(circle at 38% 28%, #ffffff 0%, #fcfcfd 65%, #f5f6f8 100%);
+  --clock-outer-border: none;
+  --dial-progress-color: #e53935;
+  --dial-progress-track: rgba(15, 23, 42, 0.06);
+  --center-dot-glow: 0 2px 5px rgba(15, 23, 42, 0.3);
+
+  /* Focus */
+  --focus-ring: 0 0 0 3px rgba(229, 57, 53, 0.18);
+  --focus-border: var(--accent-color);
+
+  /* Typography */
+  --font-family: 'Inter', var(--font-family-primary);
+  --font-mono: 'Roboto Mono', var(--font-family-mono);
+}
+
+/* ==============================================
+   Afterglow Ring Theme (id: dawn-dusk) - sky-gradient ring
+   ============================================== */
+
+.theme-dawn-dusk {
+  color-scheme: light;
+
+  /* Core palette - low-saturation apricot to mist violet */
+  --primary-color: #5f5686;
+  --secondary-color: #ad6480;
+  --accent-color: #d47353;
+  --accent-hover: #bc5f42;
+  --accent-soft: rgba(212, 115, 83, 0.14);
+  --accent-contrast: #ffffff;
+
+  --background-color: #f3eef3;
+  --body-background: linear-gradient(180deg, #fdf8f3 0%, #f7f1f1 55%, #efe8f1 100%);
+  --surface-color: #fdfbf8;
+  --surface-muted: #f0ebf4;
+  --input-bg: #fdfbf8;
+  --input-hover-bg: #f6f2f8;
+  --border-color: #c8bfd2;
+  --border-strong: #b0a5be;
+
+  --text-color: #2e2640;
+  --text-primary: #2e2640;
+  --text-secondary: #534866;
+  --text-muted: #766b88;
+
+  /* Settings chrome tokens */
+  --settings-surface-bg: #fdfbf8;
+  --settings-surface-muted: #f2eff4;
+  --settings-text-primary: #342d45;
+  --settings-text-secondary: #564d68;
+  --settings-text-muted: #7b718c;
+  --settings-border-color: #dcd6e2;
+  --settings-sidebar-bg: #f2eff4;
+  --settings-header-bg: #fdfbf8;
+  --settings-footer-bg: #f2eff4;
+  --settings-overlay-bg: rgba(52, 45, 69, 0.42);
+  --switch-track: #cfc8d8;
+  --switch-thumb: #ffffff;
+  --select-chevron: #564d68;
+
+  /* Button tokens */
+  --button-bg: #ece7f0;
+  --button-hover: #e1dbe7;
+  --button-text: #453d56;
+  --button-border: 1px solid var(--border-color);
+
+  --button-primary-bg: var(--accent-color);
+  --button-primary-hover: var(--accent-hover);
+  --button-primary-text: var(--accent-contrast);
+  --button-secondary-bg: #ece7f0;
+  --button-secondary-hover: #e1dbe7;
+  --button-secondary-text: #453d56;
+
+  --button-pause-bg: #d47353;
+  --button-pause-hover: #bc5f42;
+  --button-pause-text: #ffffff;
+
+  --button-resume-bg: #d47353;
+  --button-resume-hover: #bc5f42;
+  --button-resume-text: #ffffff;
+
+  --button-reset-bg: #ece7f0;
+  --button-reset-hover: #e1dbe7;
+  --button-reset-text: #564d68;
+
+  /* Elevation */
+  --shadow-color: rgba(58, 50, 78, 0.14);
+  --button-shadow: 0 2px 6px rgba(58, 50, 78, 0.08);
+  --button-hover-shadow: 0 6px 14px rgba(58, 50, 78, 0.13);
+  --primary-button-shadow: 0 6px 16px rgba(188, 95, 66, 0.24);
+
+  /* Dial */
+  --tick-color: rgba(60, 50, 90, 0.2);
+  --major-tick-color: rgba(60, 50, 90, 0.38);
+  --clock-gradient: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.62));
+  --clock-inner-bg: #f8f3f0;
+  --clock-outer-border: 1px solid rgba(58, 48, 80, 0.16);
+  --dial-progress-color: #e07652;
+  --dial-progress-track: rgba(108, 92, 144, 0.13);
+  --center-dot-glow: 0 2px 6px rgba(46, 38, 64, 0.28);
+
+  /* Focus */
+  --focus-ring: 0 0 0 3px rgba(212, 115, 83, 0.2);
+  --focus-border: var(--accent-color);
+
+  /* Typography */
+  --font-family: 'Inter', var(--font-family-primary);
+  --font-mono: 'Roboto Mono', var(--font-family-mono);
+  --font-display: 'SF Pro Display', -apple-system, 'Inter', var(--font-family-primary);
+}
+
+/* ==============================================
+   Nightfall Theme - Soft deep-sky dark mode
+   ============================================== */
+
+.theme-nightfall {
+  color-scheme: dark;
+
+  /* Core palette */
+  --primary-color: #6366f1;
+  --secondary-color: #8b5cf6;
+  --accent-color: #a855f7;
+  --accent-hover: #9333ea;
+  --accent-soft: rgba(168, 85, 247, 0.18);
+  --accent-contrast: #ffffff;
+
+  --background-color: #0f172a;
+  --body-background: #000000;
+  --surface-color: #162032;
+  --surface-muted: #1e293b;
+  --input-bg: #0f172a;
+  --input-hover-bg: #162338;
+  --border-color: #2b3950;
+  --border-strong: #475569;
+
+  --text-color: #f8fafc;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  /* Settings chrome tokens */
+  --settings-surface-bg: #162032;
+  --settings-surface-muted: #1e293b;
+  --settings-text-primary: #f8fafc;
+  --settings-text-secondary: #cbd5e1;
+  --settings-text-muted: #94a3b8;
+  --settings-border-color: #2b3950;
+  --settings-sidebar-bg: #111927;
+  --settings-header-bg: #162032;
+  --settings-footer-bg: #111927;
+  --settings-overlay-bg: rgba(2, 6, 23, 0.72);
+  --switch-track: #334155;
+  --switch-thumb: #f8fafc;
+  --select-chevron: #cbd5e1;
+
+  /* Button tokens */
+  --button-bg: #1e293b;
+  --button-hover: #293548;
+  --button-text: #e2e8f0;
+  --button-border: 1px solid var(--border-color);
+
+  --button-primary-bg: var(--accent-color);
+  --button-primary-hover: var(--accent-hover);
+  --button-primary-text: var(--accent-contrast);
+  --button-secondary-bg: #1e293b;
+  --button-secondary-hover: #2b3950;
+  --button-secondary-text: #e2e8f0;
+
+  --button-pause-bg: #fb923c;
+  --button-pause-hover: #f97316;
+  --button-pause-text: #0f172a;
+
+  --button-resume-bg: #fb923c;
+  --button-resume-hover: #f97316;
+  --button-resume-text: #0f172a;
+
+  --button-reset-bg: #1e293b;
+  --button-reset-hover: #2b3950;
+  --button-reset-text: #cbd5e1;
+
+  /* Elevation */
+  --shadow-color: rgba(0, 0, 0, 0.45);
+  --button-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --button-hover-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  --primary-button-shadow: 0 6px 18px rgba(251, 146, 60, 0.3);
+
+  /* Dial */
+  --tick-color: rgba(203, 213, 225, 0.55);
+  --major-tick-color: #f1f5f9;
+  --clock-gradient: linear-gradient(145deg, #172133, #0f172a);
+  --clock-inner-bg: #0f172a;
+  --clock-outer-border: 2px solid var(--border-color);
+  --dial-progress-color: #fb923c;
+  --dial-progress-track: rgba(71, 85, 105, 0.4);
+  --accent-glow: 0 0 18px rgba(251, 146, 60, 0.35);
+  --center-dot-glow: 0 0 12px rgba(251, 146, 60, 0.45);
+
+  /* Focus */
+  --focus-ring: 0 0 0 3px rgba(251, 146, 60, 0.25);
+  --focus-border: var(--accent-color);
+
+  /* Typography */
+  --font-family: var(--font-family-primary);
+  --font-mono: var(--font-family-mono);
+}
+
+/* ==============================================
+   Shared theme utility mappings
+   ============================================== */
+
+.timer-display {
+  background: var(--clock-gradient, var(--surface-color));
+  border: var(--clock-outer-border, 2px solid var(--border-color));
+  box-shadow: var(--shadow-md);
+}
+
+.timer-button {
+  background: var(--button-bg);
+  color: var(--button-text);
+  border: var(--button-border, none);
+  box-shadow: var(--button-shadow, var(--shadow-sm));
+}
+
+.timer-button:focus-visible {
+  outline: none;
+  border-color: var(--focus-border);
+  box-shadow: var(--focus-ring);
+}
+
+.timer-button:hover:not(:disabled) {
+  background: var(--button-hover);
+  box-shadow: var(--button-hover-shadow, var(--shadow-md));
+  transform: translateY(-1px);
+}
+
+.timer-text {
+  color: var(--text-primary, var(--text-color));
+  font-family: var(--font-mono, var(--font-family-mono));
+}
+
+.timer-surface {
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}

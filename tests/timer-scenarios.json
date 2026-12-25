@@ -1,0 +1,56 @@
+[
+  {
+    "name": "manual cycle, delayed target and locked durations",
+    "steps": [
+      {"action": "start", "expected": {"phase": "work", "status": "running", "duration": 4, "remainingTime": 4, "progress": 0.0, "cycle": {"target": 2, "completed": 0}, "totalCompleted": 0}, "finished": null},
+      {"action": 1, "expected": {"phase": "work", "status": "running", "duration": 4, "remainingTime": 3, "progress": 0.25, "cycle": {"target": 2, "completed": 0}, "totalCompleted": 0}, "finished": null},
+      {"action": "pause", "expected": {"phase": "work", "status": "paused", "duration": 4, "remainingTime": 3, "progress": 0.25, "cycle": {"target": 2, "completed": 0}, "totalCompleted": 0}, "finished": null},
+      {"action": {"workDuration": 6, "sessionsUntilLongBreak": 3}, "expected": {"phase": "work", "status": "paused", "duration": 4, "remainingTime": 3, "progress": 0.25, "cycle": {"target": 2, "completed": 0}, "totalCompleted": 0}, "finished": null},
+      {"action": 8, "expected": {"phase": "work", "status": "paused", "duration": 4, "remainingTime": 3, "progress": 0.25, "cycle": {"target": 2, "completed": 0}, "totalCompleted": 0}, "finished": null},
+      {"action": "start", "expected": {"phase": "work", "status": "running", "duration": 4, "remainingTime": 3, "progress": 0.25, "cycle": {"target": 2, "completed": 0}, "totalCompleted": 0}, "finished": null},
+      {"action": 3, "expected": {"phase": "short_break", "status": "waiting", "duration": 2, "remainingTime": 2, "progress": 0.0, "cycle": {"target": 2, "completed": 1}, "totalCompleted": 1}, "finished": "work"},
+      {"action": {"shortBreakDuration": 4}, "expected": {"phase": "short_break", "status": "waiting", "duration": 4, "remainingTime": 4, "progress": 0.0, "cycle": {"target": 2, "completed": 1}, "totalCompleted": 1}, "finished": null},
+      {"action": "start", "expected": {"phase": "short_break", "status": "running", "duration": 4, "remainingTime": 4, "progress": 0.0, "cycle": {"target": 2, "completed": 1}, "totalCompleted": 1}, "finished": null},
+      {"action": 4, "expected": {"phase": "work", "status": "waiting", "duration": 6, "remainingTime": 6, "progress": 0.0, "cycle": {"target": 2, "completed": 1}, "totalCompleted": 1}, "finished": "short_break"},
+      {"action": "start", "expected": {"phase": "work", "status": "running", "duration": 6, "remainingTime": 6, "progress": 0.0, "cycle": {"target": 2, "completed": 1}, "totalCompleted": 1}, "finished": null},
+      {"action": 6, "expected": {"phase": "long_break", "status": "waiting", "duration": 8, "remainingTime": 8, "progress": 0.0, "cycle": {"target": 2, "completed": 2}, "totalCompleted": 2}, "finished": "work"},
+      {"action": {"sessionsUntilLongBreak": 3}, "expected": {"phase": "long_break", "status": "waiting", "duration": 8, "remainingTime": 8, "progress": 0.0, "cycle": {"target": 2, "completed": 2}, "totalCompleted": 2}, "finished": null},
+      {"action": "start", "expected": {"phase": "long_break", "status": "running", "duration": 8, "remainingTime": 8, "progress": 0.0, "cycle": {"target": 2, "completed": 2}, "totalCompleted": 2}, "finished": null},
+      {"action": 8, "expected": {"phase": "work", "status": "waiting", "duration": 6, "remainingTime": 6, "progress": 0.0, "cycle": {"target": 3, "completed": 0}, "totalCompleted": 2}, "finished": "long_break"}
+    ]
+  },
+  {
+    "name": "breaks only, reset short break and paused work",
+    "steps": [
+      {"action": {"autoStartBreaks": true}, "expected": {"phase": "work", "status": "waiting", "duration": 4, "remainingTime": 4, "progress": 0.0, "cycle": {"target": 2, "completed": 0}, "totalCompleted": 0}, "finished": null},
+      {"action": "start", "expected": {"phase": "work", "status": "running", "duration": 4, "remainingTime": 4, "progress": 0.0, "cycle": {"target": 2, "completed": 0}, "totalCompleted": 0}, "finished": null},
+      {"action": 4, "expected": {"phase": "short_break", "status": "running", "duration": 2, "remainingTime": 2, "progress": 0.0, "cycle": {"target": 2, "completed": 1}, "totalCompleted": 1}, "finished": "work"},
+      {"action": 2, "expected": {"phase": "work", "status": "waiting", "duration": 4, "remainingTime": 4, "progress": 0.0, "cycle": {"target": 2, "completed": 1}, "totalCompleted": 1}, "finished": "short_break"},
+      {"action": "start", "expected": {"phase": "work", "status": "running", "duration": 4, "remainingTime": 4, "progress": 0.0, "cycle": {"target": 2, "completed": 1}, "totalCompleted": 1}, "finished": null},
+      {"action": "pause", "expected": {"phase": "work", "status": "paused", "duration": 4, "remainingTime": 4, "progress": 0.0, "cycle": {"target": 2, "completed": 1}, "totalCompleted": 1}, "finished": null},
+      {"action": "reset", "expected": {"phase": "work", "status": "waiting", "duration": 4, "remainingTime": 4, "progress": 0.0, "cycle": {"target": 2, "completed": 1}, "totalCompleted": 1}, "finished": null},
+      {"action": "start", "expected": {"phase": "work", "status": "running", "duration": 4, "remainingTime": 4, "progress": 0.0, "cycle": {"target": 2, "completed": 1}, "totalCompleted": 1}, "finished": null},
+      {"action": 4, "expected": {"phase": "long_break", "status": "running", "duration": 8, "remainingTime": 8, "progress": 0.0, "cycle": {"target": 2, "completed": 2}, "totalCompleted": 2}, "finished": "work"},
+      {"action": "reset", "expected": {"phase": "work", "status": "waiting", "duration": 4, "remainingTime": 4, "progress": 0.0, "cycle": {"target": 2, "completed": 0}, "totalCompleted": 2}, "finished": null},
+      {"action": "start", "expected": {"phase": "work", "status": "running", "duration": 4, "remainingTime": 4, "progress": 0.0, "cycle": {"target": 2, "completed": 0}, "totalCompleted": 2}, "finished": null},
+      {"action": 4, "expected": {"phase": "short_break", "status": "running", "duration": 2, "remainingTime": 2, "progress": 0.0, "cycle": {"target": 2, "completed": 1}, "totalCompleted": 3}, "finished": "work"},
+      {"action": "reset", "expected": {"phase": "work", "status": "waiting", "duration": 4, "remainingTime": 4, "progress": 0.0, "cycle": {"target": 2, "completed": 1}, "totalCompleted": 3}, "finished": null}
+    ]
+  },
+  {
+    "name": "work only then both auto starts",
+    "steps": [
+      {"action": {"sessionsUntilLongBreak": 1, "autoStartPomodoros": true}, "expected": {"phase": "work", "status": "waiting", "duration": 4, "remainingTime": 4, "progress": 0.0, "cycle": {"target": 1, "completed": 0}, "totalCompleted": 0}, "finished": null},
+      {"action": "start", "expected": {"phase": "work", "status": "running", "duration": 4, "remainingTime": 4, "progress": 0.0, "cycle": {"target": 1, "completed": 0}, "totalCompleted": 0}, "finished": null},
+      {"action": 4, "expected": {"phase": "long_break", "status": "waiting", "duration": 8, "remainingTime": 8, "progress": 0.0, "cycle": {"target": 1, "completed": 1}, "totalCompleted": 1}, "finished": "work"},
+      {"action": "start", "expected": {"phase": "long_break", "status": "running", "duration": 8, "remainingTime": 8, "progress": 0.0, "cycle": {"target": 1, "completed": 1}, "totalCompleted": 1}, "finished": null},
+      {"action": 2, "expected": {"phase": "long_break", "status": "running", "duration": 8, "remainingTime": 6, "progress": 0.25, "cycle": {"target": 1, "completed": 1}, "totalCompleted": 1}, "finished": null},
+      {"action": "pause", "expected": {"phase": "long_break", "status": "paused", "duration": 8, "remainingTime": 6, "progress": 0.25, "cycle": {"target": 1, "completed": 1}, "totalCompleted": 1}, "finished": null},
+      {"action": {"longBreakDuration": 10, "autoStartBreaks": true}, "expected": {"phase": "long_break", "status": "paused", "duration": 8, "remainingTime": 6, "progress": 0.25, "cycle": {"target": 1, "completed": 1}, "totalCompleted": 1}, "finished": null},
+      {"action": "start", "expected": {"phase": "long_break", "status": "running", "duration": 8, "remainingTime": 6, "progress": 0.25, "cycle": {"target": 1, "completed": 1}, "totalCompleted": 1}, "finished": null},
+      {"action": 6, "expected": {"phase": "work", "status": "running", "duration": 4, "remainingTime": 4, "progress": 0.0, "cycle": {"target": 1, "completed": 0}, "totalCompleted": 1}, "finished": "long_break"},
+      {"action": 4, "expected": {"phase": "long_break", "status": "running", "duration": 10, "remainingTime": 10, "progress": 0.0, "cycle": {"target": 1, "completed": 1}, "totalCompleted": 2}, "finished": "work"},
+      {"action": 10, "expected": {"phase": "work", "status": "running", "duration": 4, "remainingTime": 4, "progress": 0.0, "cycle": {"target": 1, "completed": 0}, "totalCompleted": 2}, "finished": "long_break"}
+    ]
+  }
+]

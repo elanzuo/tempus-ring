@@ -1,0 +1,35 @@
+.dial-tick {
+  --length: 8px;
+  position: absolute;
+  width: 1px;
+  height: var(--length);
+  left: calc(50% + (50% - var(--length) / 2) * var(--x));
+  top: calc(50% + (50% - var(--length) / 2) * var(--y));
+  transform: translate(-50%, -50%) rotate(var(--angle));
+}
+.dial-tick.major {
+  --length: 12px;
+  width: 3px;
+}
+.cloudlight-tick.minor {
+  --length: 7px;
+}
+.cloudlight-tick.major {
+  --length: 14px;
+}
+
+.timer-face-preview {
+  position: fixed;
+  inset: 0 auto auto 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.timer-face-preview[aria-hidden] .timer-container *,
+#timer-renderer[data-suspended] * {
+  animation-play-state: paused;
+  transition: none;
+}
+
+.timer-face-slot:empty {
+  display: none;
+}

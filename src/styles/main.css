@@ -1,0 +1,117 @@
+/* Main CSS Entry Point - Tempus Ring */
+/* 重构后的统一主题系统架构 */
+
+/* ==============================================
+   第一层：统一变量系统 - Unified Variables
+   ============================================== */
+/* 所有主题共享的基础变量：尺寸、布局、动画等 */
+@import './unified-theme-variables.css';
+
+/* ==============================================
+   第二层：主题颜色系统 - Theme Colors  
+   ============================================== */
+/* 中心化的主题颜色配置，通过 CSS 类切换主题 */
+@import './theme-colors.css';
+
+/* ==============================================
+   第三层：组件样式系统 - BEM Components
+   ============================================== */
+/* 采用 BEM 命名规范的组件样式，依赖上述变量 */
+@import './components/timer-elements.css';
+@import './components.css';
+@import './themes/nightfall-dial.css';
+@import './components/timer-face.css';
+@import './theme-switcher.css';
+
+/* ==============================================
+   第四层：基础样式 - Base Styles
+   ============================================== */
+/* 重置样式和基础动画 */
+@import './base/reset.css';
+@import './base/animations.css';
+
+/* ==============================================
+   第五层：布局样式 - Layout Styles  
+   ============================================== */
+/* 页面布局和网格系统 */
+@import './layout/grid.css';
+
+/* ==============================================
+   兼容层：现有样式文件 - Legacy Compatibility
+   ============================================== */
+/* 保持与现有系统的兼容性，后续逐步迁移到新架构 */
+@import './components/buttons.css';
+@import './components/timer.css';
+
+/* ==============================================
+   全局样式重置 - Global Overrides
+   ============================================== */
+
+/* 确保 body 元素使用主题背景色 */
+body {
+  background: var(--body-background, var(--background-color));
+  color: var(--text-color);
+  font-family: var(--font-family-primary);
+  transition:
+    background var(--duration-normal) var(--ease-out),
+    color var(--duration-normal) var(--ease-out);
+}
+
+/* 应用主题类到文档根元素时的全局样式 */
+html {
+  transition: background-color var(--duration-normal) var(--ease-out);
+}
+
+/* 主应用容器 */
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-md);
+  background: transparent; /* Let body background show through */
+}
+
+/* ==============================================
+   调试和开发辅助 - Debug Helpers
+   ============================================== */
+
+/* 开发模式下的主题调试信息 */
+.theme-debug {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* 主题变量显示 */
+.theme-debug::before {
+  content: 'Theme: ' attr(data-theme) ' | Size: ' var(--timer-size);
+}
+
+/* ==============================================
+   按钮固定定位规则 - Button Fixed Positioning
+   ============================================== */
+/* 使用ID选择器确保高优先级，无需!important */
+
+#settings-button.fixed {
+  position: fixed;
+  top: 4px;
+  right: 4px;
+  z-index: 1000;
+}
+
+#theme-switcher.fixed {
+  position: fixed;
+  top: 4px;
+  left: 4px;
+  z-index: 1000;
+}

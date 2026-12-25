@@ -1,0 +1,154 @@
+{
+  "timer": {
+    "start": "Start",
+    "pause": "Pause",
+    "paused": "Paused",
+    "resume": "Resume",
+    "reset": "Reset",
+    "work": "Work",
+    "shortBreak": "Short Break",
+    "longBreak": "Long Break",
+    "session": "Session",
+    "sessions": "Sessions",
+    "completed": "Completed",
+    "remaining": "Remaining",
+    "controls": {
+      "start": "Start",
+      "pause": "Pause",
+      "resume": "Resume",
+      "reset": "Reset"
+    },
+    "timeFormat": {
+      "minutes": "{count}m",
+      "seconds": "{count}s",
+      "minutesSeconds": "{minutes}:{seconds}"
+    }
+  },
+  "tray": {
+    "start": "Start Timer",
+    "pause": "Pause Timer",
+    "resume": "Resume Timer",
+    "reset": "Reset Timer",
+    "settings": "Settings…",
+    "showHide": "Show/Hide Window",
+    "quit": "Quit Tempus Ring",
+    "waiting": "Waiting",
+    "running": "Running"
+  },
+  "settings": {
+    "feedback": {
+      "load": "Could not read preferences. Using defaults for now.",
+      "preview": "Preview failed. Try again.",
+      "save": "Could not save. Check storage and permissions, then retry.",
+      "apply": "Preferences could not be applied. Open settings to retry.",
+      "invalid": "Check the values you entered.",
+      "restore": "Could not restore the previous appearance. Retry or discard changes.",
+      "retry": "Reapply",
+      "theme": "Could not apply {saved}. Currently showing {current}.",
+      "digital": "Could not display {saved}. Using the digital timer.",
+      "language": "Could not apply {saved}. Currently using {current}.",
+      "timer": "Saved timer settings are not active.",
+      "notifications": "Saved reminder settings are not active.",
+      "conflict": "Save or cancel conflicting edits before reapplying.",
+      "discard": "Discard changes and close",
+      "restoreAgain": "Retry restore",
+      "unavailable": "{name} (unavailable)",
+      "audio": "Audio output is unavailable."
+    },
+    "title": "Settings",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "language": "Language",
+    "durations": "Durations",
+    "workDuration": "Work Duration",
+    "shortBreakDuration": "Short Break Duration",
+    "longBreakDuration": "Long Break Duration",
+    "sessionsUntilLongBreak": "Sessions Until Long Break",
+    "autoStart": "Auto Start",
+    "autoStartBreaks": "Auto Start Breaks",
+    "autoStartPomodoros": "Auto Start Pomodoros",
+    "notifications": "Notifications",
+    "sound": "Sound",
+    "desktop": "Desktop Notifications",
+    "minutes": "minutes",
+    "descriptions": {
+      "sessionsUntilLongBreak": "Number of work sessions before taking a long break. Typically 4 sessions (2 hours of work).",
+      "autoStartBreaks": "Automatically start break timers when work sessions end.",
+      "autoStartPomodoros": "Automatically start work sessions when breaks end.",
+      "desktop": "Show a system notification when work or a break finishes.",
+      "sound": "Play a sound when work or a break finishes."
+    },
+    "notificationPermission": {
+      "permission": {
+        "granted": "Notification permission granted",
+        "denied": "Notification permission denied",
+        "notRequested": "Notification permission not requested",
+        "request": "Request Permission",
+        "openSettings": "Open Browser Settings",
+        "description": "Grant notification permission to receive Pomodoro completion alerts.",
+        "browserInstructions": "Please manually enable notifications for this site in your browser settings. Usually found at address bar lock icon → Site settings → Notifications.",
+        "unknown": "System notification permission unknown",
+        "systemInstructions": "Check notification permissions in your system settings.",
+        "test": "Test notification",
+        "unavailable": "Repeated notification failures"
+      }
+    }
+  },
+  "theme": {
+    "switch": "Switch Theme",
+    "switchTo": "Switch to {themeName}",
+    "disabledWhileRunning": "Stop the timer to switch themes"
+  },
+  "themes": {
+    "cloudlight": "Cloudlight",
+    "dawnDusk": "Afterglow",
+    "dawn-dusk": "Afterglow",
+    "nightfall": "Nightfall"
+  },
+  "languages": {
+    "en": "English",
+    "zh-CN": "简体中文",
+    "zh-TW": "繁體中文",
+    "ja": "日本語"
+  },
+  "notifications": {
+    "workComplete": {
+      "title": "Work Session Complete!",
+      "body": "Time for a break. You've completed {sessions} session(s)."
+    },
+    "breakComplete": {
+      "title": "Break Complete!",
+      "body": "Ready to get back to work?"
+    },
+    "longBreakComplete": {
+      "title": "Long Break Complete!",
+      "body": "Refreshed and ready for another cycle!"
+    },
+    "test": {
+      "title": "Tempus Ring Test",
+      "body": "This is a test notification to verify the system is working."
+    }
+  },
+  "stats": {
+    "title": "Statistics",
+    "today": "Today",
+    "thisWeek": "This Week",
+    "thisMonth": "This Month",
+    "totalSessions": "Total Sessions",
+    "totalTime": "Total Time",
+    "averageSession": "Average Session",
+    "streak": "Current Streak",
+    "export": "Export Data"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "ok": "OK",
+    "yes": "Yes",
+    "no": "No",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success"
+  }
+}

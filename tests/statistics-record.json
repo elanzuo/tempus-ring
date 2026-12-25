@@ -1,0 +1,24 @@
+{
+  "web": {
+    "id": "stat-2024-02-29",
+    "date": "2024-02-29",
+    "completedPomodoros": 1,
+    "totalWorkTime": 60,
+    "totalBreakTime": 15,
+    "sessions": [
+      {"startTime":"2024-02-29T12:00:00Z","endTime":"2024-02-29T12:01:00Z","type":"work","completed":true},
+      {"startTime":"2024-02-29T12:01:00Z","endTime":"2024-02-29T12:01:15Z","type":"short_break","completed":true}
+    ]
+  },
+  "native": {
+    "id": "stat-2024-02-29",
+    "date": "2024-02-29",
+    "completed_pomodoros": 1,
+    "total_work_time": 60,
+    "total_break_time": 15,
+    "sessions": [
+      {"start_time":"2024-02-29T12:00:00Z","end_time":"2024-02-29T12:01:00Z","session_type":"work","completed":true},
+      {"start_time":"2024-02-29T12:01:00Z","end_time":"2024-02-29T12:01:15Z","session_type":"short_break","completed":true}
+    ]
+  }
+}

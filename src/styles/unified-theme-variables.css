@@ -1,0 +1,282 @@
+/* 统一主题变量系统 - Unified Theme Variables */
+/* 所有主题共享的基础变量，确保布局和尺寸的完全一致性 */
+
+:root {
+  /* ==============================================
+     核心尺寸系统 - 所有主题必须保持一致
+     ============================================== */
+
+  /* 表盘尺寸 - 统一所有主题的表盘大小 */
+  --timer-size: 260px; /* 默认表盘尺寸 - 适配 350px 窗口 */
+  --timer-size-small: 200px; /* 小屏幕表盘尺寸 */
+  --timer-size-mobile: 220px; /* 移动端表盘尺寸 */
+  --timer-size-large: 280px; /* 大屏幕表盘尺寸 */
+  --timer-size-xl: 320px; /* 超大屏表盘尺寸 */
+
+  /* 响应式表盘尺寸 */
+  --timer-size-responsive: clamp(200px, 18vw, 280px);
+
+  /* 表盘元素尺寸 - 保持与表盘大小的比例关系 */
+  --ring-width: 8px; /* 进度环宽度 */
+  --tick-length-minor: 8px; /* 小刻度长度 */
+  --tick-length-major: 12px; /* 大刻度长度 */
+  --tick-width-minor: 1px; /* 小刻度宽度 */
+  --tick-width-major: 2px; /* 大刻度宽度 */
+  --hand-width: 2px; /* 指针宽度 */
+  --hand-length: 45%; /* 指针长度（相对表盘半径） */
+  --center-dot-size: 12px; /* 中心点尺寸 */
+
+  /* ==============================================
+     布局和间距系统 - 所有主题保持一致
+     ============================================== */
+
+  /* 组件间距 */
+  --timer-element-gap: 0.625rem; /* 10px - 组件间紧凑间距 */
+  --timer-section-gap: 0.875rem; /* 14px - 区块间间距 */
+  --control-panel-gap: 0.75rem; /* 12px - 控制面板间距 */
+
+  /* 按钮布局 */
+  --button-size: 44px; /* 按钮最小点击区域 */
+  --button-padding: 12px; /* 按钮内边距 */
+  --button-gap: 8px; /* 按钮之间的间距 */
+  --button-radius: 12px; /* 按钮圆角 */
+
+  /* ==============================================
+     字体系统 - 统一的文本尺寸
+     ============================================== */
+
+  /* 时间显示字体 - 与表盘尺寸协调 */
+  --time-font-size: 2.125rem; /* 34px - 默认时间字体 */
+  --time-font-size-small: 1.625rem; /* 26px - 小屏时间字体 */
+  --time-font-size-mobile: 1.875rem; /* 30px - 移动端时间字体 */
+  --time-font-size-large: 2.375rem; /* 38px - 大屏时间字体 */
+  --time-font-size-xl: 2.75rem; /* 44px - 超大屏时间字体 */
+
+  /* 响应式时间字体 */
+  --time-font-size-responsive: clamp(1.625rem, 4.5vw, 2.375rem);
+
+  /* 界面字体 */
+  --ui-font-size-xs: 0.75rem; /* 12px - 很小文本 */
+  --ui-font-size-sm: 0.875rem; /* 14px - 小文本 */
+  --ui-font-size-base: 1rem; /* 16px - 基础文本 */
+  --ui-font-size-lg: 1.125rem; /* 18px - 大文本 */
+
+  /* 字体家族 */
+  --font-family-primary: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family-mono: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+
+  /* ==============================================
+     动画和过渡系统 - 统一的时间控制
+     ============================================== */
+
+  /* 过渡时长 */
+  --duration-fast: 150ms; /* 快速过渡 */
+  --duration-normal: 200ms; /* 正常过渡 */
+  --duration-slow: 300ms; /* 慢过渡 */
+  --duration-slower: 500ms; /* 很慢过渡 */
+
+  /* 定时器动画 */
+  --animation-duration: 1500s; /* 25分钟定时器动画 */
+  --hand-transition: transform 1000ms linear; /* 指针过渡动画 */
+
+  /* 缓动函数 */
+  --ease-linear: linear;
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ==============================================
+     Z-Index 层级系统 - 统一的堆叠顺序
+     ============================================== */
+
+  --z-base: 0; /* 基础层 */
+  --z-ticks: 1; /* 刻度层 */
+  --z-progress: 5; /* 进度环层 */
+  --z-hand: 10; /* 指针层 */
+  --z-center-dot: 20; /* 中心点层 */
+  --z-controls: 30; /* 控制按钮层 */
+  --z-overlay: 40; /* 覆盖层 */
+  --z-modal: 50; /* 模态层 */
+
+  /* ==============================================
+     动态变量 - 由 JavaScript 控制的动态值
+     ============================================== */
+
+  --progress: 0; /* 当前进度 (0-1) */
+  --rotation: 0deg; /* 当前旋转角度 */
+  --intensity: 0; /* 动画强度 (0-1) */
+  --timer-state: 'idle'; /* 定时器状态 */
+
+  /* ==============================================
+     主题无关的语义颜色 - 各主题会覆盖这些值
+     ============================================== */
+
+  /* 这些颜色会被各个主题的具体颜色覆盖，但提供回退值 */
+  --primary-color: #64748b;
+  --secondary-color: #94a3b8;
+  --accent-color: #3b82f6;
+  --background-color: #ffffff;
+  --text-color: #1e293b;
+  --surface-color: #ffffff;
+  --border-color: #e2e8f0;
+
+  /* 状态颜色 - 跨主题一致 */
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --error-color: #ef4444;
+  --info-color: #3b82f6;
+
+  /* ==============================================
+     阴影系统 - 统一的投影效果
+     ============================================== */
+
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+
+  /* ==============================================
+     圆角系统 - 统一的边框圆角
+     ============================================== */
+
+  --radius-none: 0;
+  --radius-sm: 0.25rem; /* 4px */
+  --radius-md: 0.5rem; /* 8px */
+  --radius-lg: 1rem; /* 16px */
+  --radius-xl: 1.5rem; /* 24px */
+  --radius-full: 9999px; /* 完整圆形 */
+}
+
+/* ==============================================
+   响应式断点系统 - 统一的屏幕适配
+   ============================================== */
+
+/* 小屏设备 (< 400px) */
+@media (max-width: 399px) {
+  :root {
+    --timer-size: var(--timer-size-small);
+    --time-font-size: var(--time-font-size-small);
+    --button-size: 40px;
+    --button-padding: 10px;
+  }
+}
+
+/* 移动设备 (400px - 767px) */
+@media (min-width: 400px) and (max-width: 767px) {
+  :root {
+    --timer-size: var(--timer-size-mobile);
+    --time-font-size: var(--time-font-size-mobile);
+  }
+}
+
+/* 大屏设备 (768px - 1199px) */
+@media (min-width: 768px) and (max-width: 1199px) {
+  :root {
+    --timer-size: var(--timer-size-large);
+    --time-font-size: var(--time-font-size-large);
+  }
+}
+
+/* 超大屏设备 (>= 1200px) */
+@media (min-width: 1200px) {
+  :root {
+    --timer-size: var(--timer-size-xl);
+    --time-font-size: var(--time-font-size-xl);
+  }
+}
+
+/* ==============================================
+   BEM 命名规范基础 - 组件作用域
+   ============================================== */
+
+/* 定时器组件基础样式 - 所有主题共享的结构样式 */
+.timer-container {
+  width: var(--timer-size);
+  height: var(--timer-size);
+  position: relative;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.timer-display {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 控制面板基础布局 */
+.control-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--button-gap);
+  margin-top: var(--control-panel-gap);
+}
+
+/* 按钮基础样式 - 所有主题共享 */
+.timer-button {
+  min-width: var(--button-size);
+  min-height: var(--button-size);
+  padding: var(--button-padding);
+  border-radius: var(--button-radius);
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--duration-normal) var(--ease-out);
+  font-family: var(--font-family-primary);
+  font-size: var(--ui-font-size-sm);
+  font-weight: 500;
+}
+
+.timer-button:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+.timer-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 时间显示基础样式 */
+.timer-text {
+  font-family: var(--font-family-mono);
+  font-size: var(--time-font-size);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  margin: var(--timer-element-gap) 0;
+}
+
+/* ==============================================
+   性能优化 - GPU 加速和包含
+   ============================================== */
+
+.timer-container,
+.timer-display,
+.timer-hand,
+.timer-progress-ring {
+  transform: translateZ(0); /* 强制 GPU 加速 */
+  contain: layout style;
+}
+
+.timer-hand {
+  will-change: transform;
+}
+
+[data-timer-state='running'] .timer-hand {
+  will-change: transform;
+}
+
+[data-timer-state='paused'] .timer-hand,
+[data-timer-state='idle'] .timer-hand {
+  will-change: auto;
+}

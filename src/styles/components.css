@@ -1,0 +1,373 @@
+/* ==============================================
+   控制面板组件 - Control Panel Component
+   ============================================== */
+
+/* 控制面板 - Control Panel Block */
+.control-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--button-gap);
+  margin-top: var(--control-panel-gap);
+}
+
+/* 控制面板修饰符 - Control Panel Modifiers */
+.control-panel--minimal {
+  gap: calc(var(--button-gap) * 0.75);
+}
+
+/* ==============================================
+   按钮组件 - Button Component
+   ============================================== */
+
+/* 按钮 - Button Block */
+.button {
+  min-width: var(--button-size);
+  min-height: var(--button-size);
+  padding: var(--button-padding);
+  border-radius: var(--button-radius);
+  border: var(--button-border, none);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--duration-normal) var(--ease-out);
+  font-family: var(--font-family-primary);
+  font-size: var(--ui-font-size-sm);
+  font-weight: 500;
+  background: var(--button-bg);
+  color: var(--button-text);
+  box-shadow: var(--button-shadow, var(--shadow-sm));
+}
+
+/* 按钮状态 - Button States */
+.button:focus-visible {
+  outline: none;
+  border-color: var(--focus-border);
+  box-shadow: var(--focus-ring);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--button-hover);
+  box-shadow: var(--button-hover-shadow, var(--shadow-md));
+  transform: translateY(-1px);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* 按钮修饰符 - Button Modifiers */
+.button--pause {
+  background: var(--button-pause-bg);
+  color: var(--button-pause-text);
+}
+
+.button--pause:hover:not(:disabled) {
+  background: var(--button-pause-hover);
+}
+
+.button--resume {
+  background: var(--button-resume-bg);
+  color: var(--button-resume-text);
+}
+
+.button--resume:hover:not(:disabled) {
+  background: var(--button-resume-hover);
+}
+
+.button--reset {
+  background: var(--button-reset-bg);
+  color: var(--button-reset-text);
+}
+
+.button--reset:hover:not(:disabled) {
+  background: var(--button-reset-hover);
+}
+
+.button--settings {
+  background: transparent;
+  color: var(--button-text);
+  padding: 8px;
+  border-radius: var(--radius-md);
+}
+
+.button--theme {
+  background: transparent;
+  color: var(--button-text);
+  padding: 8px;
+  border-radius: var(--radius-md);
+}
+
+/* 按钮图标 - Button Icon Element */
+.button__icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.button__icon svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+/* ==============================================
+   设置面板组件 - Settings Panel Component
+   ============================================== */
+
+/* 设置面板 - Settings Panel Block */
+.settings-panel {
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+  box-shadow: var(--shadow-lg);
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: var(--z-overlay);
+  min-width: 200px;
+  backdrop-filter: blur(8px);
+}
+
+/* 设置项 - Settings Item Element */
+.settings-panel__item {
+  margin-bottom: var(--spacing-sm);
+}
+
+.settings-panel__item:last-child {
+  margin-bottom: 0;
+}
+
+/* 设置标签 - Settings Label Element */
+.settings-panel__label {
+  color: var(--text-color);
+  font-weight: 500;
+  font-size: var(--ui-font-size-sm);
+  margin-bottom: 4px;
+  display: block;
+}
+
+/* 设置输入 - Settings Input Element */
+.settings-panel__input,
+.settings-panel__select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--background-color);
+  color: var(--text-color);
+  font-size: var(--ui-font-size-sm);
+  transition: all var(--duration-normal) var(--ease-out);
+}
+
+.settings-panel__input:focus,
+.settings-panel__select:focus {
+  outline: none;
+  border-color: var(--focus-border);
+  box-shadow: var(--focus-ring);
+}
+
+.settings-panel__input:hover,
+.settings-panel__select:hover {
+  border-color: var(--secondary-color);
+}
+
+/* ==============================================
+   通知组件 - Notification Component
+   ============================================== */
+
+/* 通知 - Notification Block */
+.notification {
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  box-shadow: var(--shadow-lg);
+  position: fixed;
+  top: var(--spacing-md);
+  right: var(--spacing-md);
+  z-index: var(--z-toast);
+  max-width: 300px;
+  backdrop-filter: blur(8px);
+  animation: notification-slide-in var(--duration-slow) var(--ease-out);
+}
+
+/* 通知修饰符 - Notification Modifiers */
+.notification--success {
+  border-color: var(--success-color);
+  background: color-mix(in srgb, var(--success-color) 5%, var(--surface-color));
+}
+
+.notification--warning {
+  border-color: var(--warning-color);
+  background: color-mix(in srgb, var(--warning-color) 5%, var(--surface-color));
+}
+
+.notification--error {
+  border-color: var(--error-color);
+  background: color-mix(in srgb, var(--error-color) 5%, var(--surface-color));
+}
+
+/* 通知标题 - Notification Title Element */
+.notification__title {
+  font-weight: 600;
+  font-size: var(--ui-font-size-sm);
+  color: var(--text-color);
+  margin-bottom: 4px;
+}
+
+/* 通知内容 - Notification Content Element */
+.notification__content {
+  font-size: var(--ui-font-size-xs);
+  color: var(--secondary-color);
+  line-height: 1.4;
+}
+
+/* ==============================================
+   主题特定修饰符 - Theme-specific Modifiers
+   ============================================== */
+
+/* Cloudlight 主题修饰符 */
+.timer--cloudlight .timer__display {
+  background: var(--clock-gradient);
+  border: 8px solid var(--border-color);
+}
+
+.timer--cloudlight .timer__hand {
+  background: #ef4444;
+  box-shadow: 0 1px 2px rgba(239, 68, 68, 0.3);
+}
+
+.timer--cloudlight .timer__center-dot {
+  background: #1f2937;
+}
+
+/* Nightfall 主题修饰符 */
+.timer--nightfall .timer__hand {
+  box-shadow: var(--accent-glow);
+}
+
+.timer--nightfall .timer__center-dot {
+  box-shadow: var(--center-dot-glow);
+}
+
+/* Dawn & Dusk 主题修饰符 */
+.timer--dawn-dusk .timer__display {
+  background: var(--dawn-gradient);
+}
+
+/* ==============================================
+   动画系统 - Animation System
+   ============================================== */
+
+/* 通知滑入动画 */
+@keyframes notification-slide-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* 脉冲发光动画 */
+@keyframes pulse-glow {
+  0%,
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* GPU 加速类 */
+.animate-gpu {
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+/* ==============================================
+   响应式适配 - Responsive Design
+   ============================================== */
+
+/* 小屏设备适配 */
+@media (max-width: 399px) {
+  .timer__text {
+    font-size: var(--time-font-size-small);
+  }
+
+  .control-panel {
+    gap: calc(var(--button-gap) * 0.75);
+  }
+
+  .button {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 10px;
+  }
+
+  .settings-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    right: auto;
+    width: 90%;
+    max-width: 300px;
+  }
+}
+
+/* 移动设备适配 */
+@media (min-width: 400px) and (max-width: 767px) {
+  .timer__text {
+    font-size: var(--time-font-size-mobile);
+  }
+}
+
+/* 大屏设备适配 */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .timer__text {
+    font-size: var(--time-font-size-large);
+  }
+}
+
+/* 超大屏设备适配 */
+@media (min-width: 1200px) {
+  .timer__text {
+    font-size: var(--time-font-size-xl);
+  }
+}
+
+/* 减少动画偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .timer__hand {
+    transition: none;
+  }
+
+  .animate-pulse-glow {
+    animation: none;
+  }
+
+  .button:hover:not(:disabled) {
+    transform: none;
+  }
+}

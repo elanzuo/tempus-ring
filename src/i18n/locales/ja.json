@@ -1,0 +1,148 @@
+{
+  "timer": {
+    "start": "開始",
+    "pause": "一時停止",
+    "paused": "一時停止中",
+    "resume": "再開",
+    "reset": "リセット",
+    "work": "作業",
+    "shortBreak": "小休憩",
+    "longBreak": "長休憩",
+    "session": "ポモドーロ",
+    "sessions": "個のポモドーロ",
+    "completed": "完了",
+    "remaining": "残り",
+    "timeFormat": {
+      "minutes": "{count}分",
+      "seconds": "{count}秒",
+      "minutesSeconds": "{minutes}:{seconds}"
+    }
+  },
+  "tray": {
+    "start": "タイマーを開始",
+    "pause": "タイマーを一時停止",
+    "resume": "タイマーを再開",
+    "reset": "タイマーをリセット",
+    "settings": "設定…",
+    "showHide": "ウィンドウを表示／非表示",
+    "quit": "Tempus Ring を終了",
+    "waiting": "待機中",
+    "running": "計測中"
+  },
+  "settings": {
+    "feedback": {
+      "load": "設定を読み込めないため、初期値を使用します。",
+      "preview": "プレビューに失敗しました。もう一度お試しください。",
+      "save": "保存できません。空き容量と権限を確認してください。",
+      "apply": "保存した設定を適用できません。設定画面で再適用してください。",
+      "invalid": "入力した値を確認してください。",
+      "restore": "元の外観を復元できません。再試行するか変更を破棄してください。",
+      "retry": "再適用",
+      "theme": "{saved}を適用できません。現在は{current}を表示しています。",
+      "digital": "{saved}を表示できません。数字のみで表示しています。",
+      "language": "{saved}を適用できません。現在は{current}を使用しています。",
+      "timer": "保存したタイマー設定が反映されていません。",
+      "notifications": "保存した通知設定が反映されていません。",
+      "conflict": "競合する変更を保存またはキャンセルしてから再適用してください。",
+      "discard": "変更を破棄して閉じる",
+      "restoreAgain": "復元を再試行",
+      "unavailable": "{name}（現在利用できません）",
+      "audio": "音声出力を利用できません。"
+    },
+    "title": "設定",
+    "appearance": "外観",
+    "theme": "テーマ",
+    "language": "言語",
+    "durations": "時間設定",
+    "workDuration": "作業時間",
+    "shortBreakDuration": "小休憩時間",
+    "longBreakDuration": "長休憩時間",
+    "sessionsUntilLongBreak": "長休憩までのセッション数",
+    "autoStart": "自動開始",
+    "autoStartBreaks": "休憩を自動開始",
+    "autoStartPomodoros": "ポモドーロを自動開始",
+    "notifications": "通知",
+    "sound": "音",
+    "desktop": "デスクトップ通知",
+    "minutes": "分",
+    "notificationPermission": {
+      "permission": {
+        "granted": "通知が許可されています",
+        "denied": "通知が拒否されています",
+        "notRequested": "通知の許可はまだ申請されていません",
+        "request": "通知を許可する",
+        "openSettings": "ブラウザーの設定を開く",
+        "description": "作業や休憩の終了を知らせるには、通知を許可してください。",
+        "browserInstructions": "ブラウザーのサイト設定で、このサイトの通知を許可してください。",
+        "unknown": "システムの通知権限を確認できません",
+        "systemInstructions": "システム設定でアプリの通知権限を確認してください。",
+        "test": "通知をテスト",
+        "unavailable": "システム通知の送信に繰り返し失敗しました"
+      }
+    },
+    "descriptions": {
+      "sound": "作業や休憩が終了したときに通知音を鳴らします。",
+      "sessionsUntilLongBreak": "長い休憩を取る前に完了する必要がある作業セッション数。通常は4セッション（2時間の作業時間）。",
+      "autoStartBreaks": "作業セッション終了後に休憩タイマーを自動的に開始します。",
+      "autoStartPomodoros": "休憩終了後に作業セッションを自動的に開始します。",
+      "desktop": "作業や休憩が終了したときにシステム通知を表示します。"
+    }
+  },
+  "theme": {
+    "switch": "テーマを切り替える",
+    "switchTo": "{themeName}に切り替える",
+    "disabledWhileRunning": "タイマーを停止してテーマを切り替えてください"
+  },
+  "themes": {
+    "cloudlight": "クラウドライト",
+    "dawn-dusk": "夕映えリング",
+    "dawnDusk": "夕映えリング",
+    "nightfall": "夜の訪れ"
+  },
+  "languages": {
+    "en": "English",
+    "zh-CN": "简体中文",
+    "zh-TW": "繁體中文",
+    "ja": "日本語"
+  },
+  "notifications": {
+    "workComplete": {
+      "title": "作業完了！",
+      "body": "休憩時間です。{sessions}個のポモドーロを完了しました。"
+    },
+    "breakComplete": {
+      "title": "休憩完了！",
+      "body": "作業に戻る準備はできましたか？"
+    },
+    "longBreakComplete": {
+      "title": "長休憩完了！",
+      "body": "リフレッシュして新しいサイクルの準備ができました！"
+    },
+    "test": {
+      "title": "Tempus Ring テスト",
+      "body": "これはテスト通知です。"
+    }
+  },
+  "stats": {
+    "title": "統計",
+    "today": "今日",
+    "thisWeek": "今週",
+    "thisMonth": "今月",
+    "totalSessions": "総セッション数",
+    "totalTime": "総時間",
+    "averageSession": "平均セッション",
+    "streak": "現在の連続記録",
+    "export": "データエクスポート"
+  },
+  "common": {
+    "save": "保存",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "ok": "OK",
+    "yes": "はい",
+    "no": "いいえ",
+    "loading": "読み込み中...",
+    "error": "エラー",
+    "success": "成功"
+  }
+}

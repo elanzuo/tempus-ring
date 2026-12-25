@@ -1,0 +1,148 @@
+{
+  "timer": {
+    "start": "開始",
+    "pause": "暫停",
+    "paused": "已暫停",
+    "resume": "繼續",
+    "reset": "重置",
+    "work": "工作",
+    "shortBreak": "短休息",
+    "longBreak": "長休息",
+    "session": "番茄鐘",
+    "sessions": "個番茄鐘",
+    "completed": "已完成",
+    "remaining": "剩餘",
+    "timeFormat": {
+      "minutes": "{count}分",
+      "seconds": "{count}秒",
+      "minutesSeconds": "{minutes}:{seconds}"
+    }
+  },
+  "tray": {
+    "start": "開始計時",
+    "pause": "暫停計時",
+    "resume": "繼續計時",
+    "reset": "重設計時器",
+    "settings": "設定…",
+    "showHide": "顯示或隱藏視窗",
+    "quit": "結束 Tempus Ring",
+    "waiting": "等待中",
+    "running": "計時中"
+  },
+  "settings": {
+    "feedback": {
+      "load": "無法讀取設定，暫時使用預設值。",
+      "preview": "預覽失敗，請重試。",
+      "save": "無法儲存，請檢查儲存空間與權限後重試。",
+      "apply": "已儲存的設定未能生效，請在設定中重新套用。",
+      "invalid": "請檢查輸入的設定值。",
+      "restore": "暫時無法還原原本的外觀，請重試或放棄修改。",
+      "retry": "重新套用",
+      "theme": "無法套用{saved}，目前顯示{current}。",
+      "digital": "無法顯示{saved}，目前使用純數字模式。",
+      "language": "無法套用{saved}，目前使用{current}。",
+      "timer": "已儲存的計時設定尚未生效。",
+      "notifications": "已儲存的提醒設定尚未生效。",
+      "conflict": "請先儲存或取消有衝突的修改，再重新套用。",
+      "discard": "放棄修改並關閉",
+      "restoreAgain": "重試還原",
+      "unavailable": "{name}（暫時無法使用）",
+      "audio": "音訊輸出暫時無法使用。"
+    },
+    "title": "設定",
+    "appearance": "外觀",
+    "theme": "主題",
+    "language": "語言",
+    "durations": "時長設定",
+    "workDuration": "工作時長",
+    "shortBreakDuration": "短休息時長",
+    "longBreakDuration": "長休息時長",
+    "sessionsUntilLongBreak": "長休息前的番茄鐘數",
+    "autoStart": "自動開始",
+    "autoStartBreaks": "自動開始休息",
+    "autoStartPomodoros": "自動開始番茄鐘",
+    "notifications": "通知",
+    "sound": "聲音",
+    "desktop": "桌面通知",
+    "minutes": "分鐘",
+    "notificationPermission": {
+      "permission": {
+        "granted": "已允許通知",
+        "denied": "已拒絕通知權限",
+        "notRequested": "尚未要求通知權限",
+        "request": "要求通知權限",
+        "openSettings": "開啟瀏覽器設定",
+        "description": "請允許通知，以接收工作或休息結束的提醒。",
+        "browserInstructions": "請在瀏覽器的網站設定中允許這個網站傳送通知。",
+        "unknown": "無法確認系統通知權限",
+        "systemInstructions": "請在系統設定中查看應用程式的通知權限。",
+        "test": "測試通知",
+        "unavailable": "系統通知連續傳送失敗"
+      }
+    },
+    "descriptions": {
+      "sound": "工作或休息自然結束時播放提示音。",
+      "sessionsUntilLongBreak": "進行長休息前需要完成的工作輪數。通常為4輪（2小時工作時間）。",
+      "autoStartBreaks": "工作時間結束後自動開始休息計時器。",
+      "autoStartPomodoros": "休息時間結束後自動開始工作計時器。",
+      "desktop": "工作或休息自然結束時顯示系統通知。"
+    }
+  },
+  "theme": {
+    "switch": "切換主題",
+    "switchTo": "切換到{themeName}",
+    "disabledWhileRunning": "停止番茄鐘以切換主題"
+  },
+  "themes": {
+    "cloudlight": "雲光",
+    "dawn-dusk": "霞光環",
+    "dawnDusk": "霞光環",
+    "nightfall": "夜幕"
+  },
+  "languages": {
+    "en": "English",
+    "zh-CN": "简体中文",
+    "zh-TW": "繁體中文",
+    "ja": "日本語"
+  },
+  "notifications": {
+    "workComplete": {
+      "title": "工作完成！",
+      "body": "該休息了。您已完成 {sessions} 個番茄鐘。"
+    },
+    "breakComplete": {
+      "title": "休息完成！",
+      "body": "準備好繼續工作了嗎？"
+    },
+    "longBreakComplete": {
+      "title": "長休息完成！",
+      "body": "恢復活力，準備開始新一輪！"
+    },
+    "test": {
+      "title": "Tempus Ring 測試",
+      "body": "這是一則測試通知。"
+    }
+  },
+  "stats": {
+    "title": "統計",
+    "today": "今天",
+    "thisWeek": "本週",
+    "thisMonth": "本月",
+    "totalSessions": "總番茄鐘數",
+    "totalTime": "總時間",
+    "averageSession": "平均時長",
+    "streak": "當前連續",
+    "export": "匯出資料"
+  },
+  "common": {
+    "save": "儲存",
+    "cancel": "取消",
+    "close": "關閉",
+    "ok": "確定",
+    "yes": "是",
+    "no": "否",
+    "loading": "載入中...",
+    "error": "錯誤",
+    "success": "成功"
+  }
+}

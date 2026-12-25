@@ -1,0 +1,270 @@
+/* Layout System - Grid and Flexbox utilities */
+/* Responsive layout patterns for timer application */
+
+/* Override Tailwind's min-h-screen layout - Ultra-compact for button visibility */
+.min-h-screen.flex.items-center.justify-center {
+  justify-content: center; /* Simple center alignment */
+  align-items: center; /* Center items vertically */
+  padding-top: 0.25rem; /* Minimal top space - 4px */
+  padding-bottom: var(--spacing-xs); /* Minimal bottom space - 12px */
+  gap: 0.375rem; /* Tighter compressed spacing - 6px */
+}
+
+/* Ultra-compact main flex container for button visibility */
+.flex.flex-col.items-center.gap-2 {
+  gap: 0.375rem; /* Optimized spacing between all elements - 6px */
+  width: 100%;
+  max-width: 400px; /* Constrain width for better proportions */
+}
+
+/* Remove all manual margin adjustments - let gap handle spacing naturally */
+
+/* Cloudlight specific adjustments */
+.min-h-screen .flex.flex-col.items-center.gap-2 {
+  justify-self: center;
+  align-self: center;
+}
+
+/* Legacy container support - for non-cloudlight themes */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--timer-element-gap, 1rem);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* Timer container - central element sizing */
+.timer-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--timer-size, 240px);
+  height: var(--timer-size, 240px);
+  min-width: 200px;
+  min-height: 200px;
+  max-width: 500px;
+  max-height: 500px;
+  contain: layout style;
+}
+
+/* Minimal layout - clean, compact design */
+.timer-layout-minimal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--timer-element-gap);
+}
+
+/* Cloudlight specific layout adjustments */
+.theme-cloudlight .timer-layout-minimal {
+  gap: var(--spacing-xs); /* Consistent with minimal layout spacing */
+}
+
+/* Minimal control panel - flexbox based for better responsiveness */
+.control-panel-minimal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 8rem; /* Constrained width for better button spacing */
+  height: 3.5rem; /* Optimized height for compact layout */
+  margin: var(--timer-element-gap) auto 0; /* Center horizontally with consistent spacing */
+  padding: 0;
+}
+
+/* Remove unused inner wrapper - using direct flexbox approach */
+
+.control-panel-minimal > button {
+  position: relative; /* Remove absolute positioning */
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+  flex-shrink: 0; /* Prevent button shrinking */
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+
+/* Hover effect with transform */
+.control-panel-minimal > button:hover {
+  transform: scale(1.05);
+}
+
+/* Remove specific positioning - flexbox handles it */
+.control-panel-minimal > button:first-child,
+.control-panel-minimal > button:nth-child(2),
+.control-panel-minimal > button:nth-child(3) {
+  position: relative;
+  left: auto;
+  margin-left: 0;
+}
+
+/* Status components layout */
+.status-components {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: var(--spacing-md) 0;
+}
+
+/* Settings panel layout */
+.settings-panel {
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  min-width: 300px;
+  background-color: var(--surface-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.settings-group {
+  margin-bottom: var(--spacing-md);
+}
+
+.settings-group:last-child {
+  margin-bottom: 0;
+}
+
+/* Control group for buttons */
+.control-group {
+  display: flex;
+  gap: var(--spacing-sm);
+  justify-content: center;
+  margin-top: var(--spacing-md);
+}
+
+/* Theme switcher specific layout */
+.theme-switcher-container {
+  position: fixed;
+  top: var(--spacing-lg);
+  right: var(--spacing-lg);
+  z-index: var(--z-raised);
+}
+
+/* Responsive Layout Improvements */
+@media (max-width: 640px) {
+  .app-container {
+    padding: var(--spacing-sm);
+    padding-top: var(--spacing-xl);
+    gap: var(--timer-element-gap); /* Use consistent timer spacing on mobile */
+  }
+
+  .timer-container {
+    width: var(--timer-size-mobile);
+    height: var(--timer-size-mobile);
+  }
+
+  /* Maintain consistent spacing on mobile */
+  .timer-layout-minimal {
+    gap: var(--timer-element-gap);
+  }
+
+  .control-panel-minimal {
+    margin-top: var(--timer-element-gap);
+    max-width: 7rem; /* Slightly smaller on mobile */
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  .timer-container {
+    width: var(--timer-size);
+    height: var(--timer-size);
+  }
+
+  /* Maintain good spacing ratio for tablet sizes */
+  .app-container {
+    gap: var(--spacing-md);
+  }
+}
+
+@media (min-width: 1025px) {
+  .timer-container {
+    width: var(--timer-size-large);
+    height: var(--timer-size-large);
+  }
+
+  /* Enhanced spacing for large screens */
+  .app-container {
+    gap: var(--spacing-xl); /* Enhanced gap for better visual hierarchy on large screens */
+  }
+
+  .timer-layout-minimal {
+    gap: var(--spacing-sm); /* More generous spacing for minimal layout on large screens */
+  }
+}
+
+/* Height-based responsive adjustments - Optimized for real usage scenarios */
+
+/* Tall screens (≥700px) - comfortable layout */
+@media (min-height: 700px) {
+  .min-h-screen.flex.items-center.justify-center {
+    padding-top: calc(var(--spacing-lg) * 1.5); /* 48px - comfortable top space */
+    gap: calc(var(--timer-section-gap) * 1.2); /* 24px - generous gaps */
+  }
+
+  .app-container {
+    padding-top: calc(var(--spacing-lg) * 1.5);
+    gap: calc(var(--timer-section-gap) * 1.2);
+  }
+}
+
+/* Standard screens (580-699px) - balanced layout for typical compact windows */
+@media (min-height: 580px) and (max-height: 699px) {
+  .min-h-screen.flex.items-center.justify-center {
+    justify-content: flex-start; /* Keep flex-start for consistency */
+    padding-top: var(--spacing-lg); /* 32px - standard top space */
+    padding-bottom: var(--spacing-xl); /* Consistent bottom space */
+    gap: var(--timer-section-gap); /* 20px - standard gaps */
+  }
+}
+
+/* Compact screens (520-579px) - tight but complete layout */
+@media (min-height: 520px) and (max-height: 579px) {
+  .min-h-screen.flex.items-center.justify-center {
+    justify-content: flex-start; /* Consistent with other breakpoints */
+    padding-top: var(--spacing-md); /* 24px - reduced top space */
+    padding-bottom: var(--spacing-lg); /* 32px - sufficient bottom space */
+    gap: var(--timer-element-gap); /* 14px - tighter gaps */
+  }
+
+  .app-container {
+    padding-top: var(--spacing-md);
+    gap: var(--timer-element-gap);
+    padding-bottom: var(--spacing-xs);
+  }
+
+  .timer-layout-minimal {
+    gap: var(--timer-element-gap);
+  }
+}
+
+/* Very compact screens (≤519px) - ultra-tight layout */
+@media (max-height: 519px) {
+  .min-h-screen.flex.items-center.justify-center {
+    padding-top: var(--spacing-sm); /* 16px - minimal top */
+    padding-bottom: var(--spacing-xs); /* 12px - minimal bottom */
+    gap: calc(var(--timer-element-gap) * 0.7); /* 10px - very tight */
+  }
+
+  .app-container {
+    padding-top: var(--spacing-sm);
+    gap: calc(var(--timer-element-gap) * 0.7);
+    padding-bottom: var(--spacing-xs);
+  }
+
+  .timer-container {
+    width: calc(var(--timer-size) * 0.9); /* Slight reduction to fit */
+    height: calc(var(--timer-size) * 0.9);
+  }
+
+  .timer-layout-minimal {
+    gap: calc(var(--timer-element-gap) * 0.7);
+  }
+}

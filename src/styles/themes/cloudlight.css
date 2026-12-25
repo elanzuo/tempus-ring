@@ -1,0 +1,436 @@
+/* Cloudlight Theme (云光) - Swiss Ceramic minimal dial (Braun / Mondaine inspired) */
+/* Palette tokens live in theme-colors.css so main window and settings window stay aligned. */
+
+.theme-cloudlight {
+  /* Sizing and geometry - optimized for 350px desktop window */
+  --timer-size: 260px;
+  --timer-size-large: 280px;
+  --timer-size-xl: 320px;
+  --timer-size-mobile: 240px;
+  --timer-size-small: 200px;
+  --ring-width: 13px;
+  --tick-length: 7px;
+  --major-tick-length: 14px;
+  --hand-width: 2.2px;
+  --center-dot-size: 14px;
+
+  /* Bezel progress groove geometry */
+  --cloudlight-groove-inset: 4px;
+  --cloudlight-groove-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+  --cloudlight-tick-margin: 5.5px;
+
+  /* Status colors */
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --error-color: #e53935;
+
+  /* Typography sizing */
+  --time-font-size: 2.25rem;
+  --time-font-size-large: 2.6rem;
+  --time-font-size-xl: 3rem;
+  --time-font-size-mobile: 1.9rem;
+  --time-font-size-small: 1.5rem;
+
+  /* Animation timing */
+  --animation-duration: 1500s;
+  --transition-duration: 200ms;
+  --hand-transition: transform 1000ms linear;
+}
+
+/* Soft daylight canvas with subtle vertical falloff */
+.theme-cloudlight body {
+  position: relative;
+  background: var(--body-background);
+  overflow: hidden;
+}
+
+.theme-cloudlight body #app {
+  position: relative;
+  z-index: 1;
+}
+
+/* Soft diagonal window light shaft — brighter than canvas, never muddy */
+.theme-cloudlight::after {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  background: linear-gradient(
+    125deg,
+    transparent 16%,
+    rgba(255, 255, 255, 0.72) 28%,
+    rgba(255, 255, 255, 0.18) 38%,
+    transparent 46%,
+    rgba(255, 255, 255, 0.45) 56%,
+    transparent 66%
+  );
+  filter: blur(14px);
+  pointer-events: none;
+  z-index: 0;
+  animation: cloudlight-sunbeam 14s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes cloudlight-sunbeam {
+  0% {
+    transform: translate3d(-12px, -8px, 0);
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(14px, 10px, 0);
+    opacity: 1;
+  }
+}
+
+/* Timer container sizing */
+.theme-cloudlight .timer-container {
+  width: var(--timer-size, 260px);
+  height: var(--timer-size, 260px);
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.theme-cloudlight .timer-display {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Sculpted ceramic / brushed-metal outer bezel */
+.cloudlight-outer-ring {
+  position: relative;
+  width: var(--timer-size, 260px);
+  height: var(--timer-size, 260px);
+  padding: var(--ring-width, 13px);
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: var(--clock-gradient);
+  box-shadow:
+    0 22px 42px -18px rgba(15, 23, 42, 0.28),
+    0 6px 14px -4px rgba(15, 23, 42, 0.1),
+    inset 0 2px 3px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 4px rgba(15, 23, 42, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+/* Machined progress groove track & vermilion progress arc */
+.cloudlight-outer-ring::before,
+.cloudlight-outer-ring::after {
+  content: '';
+  position: absolute;
+  inset: var(--cloudlight-groove-inset);
+  border-radius: 50%;
+  pointer-events: none;
+  -webkit-mask: var(--cloudlight-groove-mask);
+  mask: var(--cloudlight-groove-mask);
+}
+
+.cloudlight-outer-ring::before {
+  background: var(--dial-progress-track);
+}
+
+.cloudlight-outer-ring::after {
+  background: conic-gradient(#ef4444 0deg, #dc2626 var(--progress-deg, 0deg), transparent 0);
+  filter: drop-shadow(0 0 2px rgba(229, 57, 53, 0.35));
+}
+
+/* Recessed porcelain inner face */
+.cloudlight-clock-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--clock-inner-bg);
+  box-shadow:
+    inset 0 3px 10px rgba(15, 23, 42, 0.09),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.06),
+    0 1px 0 rgba(255, 255, 255, 0.9);
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Subtle swept daylight sector trailing behind the hand */
+.cloudlight-clock-face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    rgba(229, 57, 53, 0.065) 0deg,
+    rgba(229, 57, 53, 0.025) calc(var(--progress-deg, 0deg) * 0.7),
+    rgba(229, 57, 53, 0.09) var(--progress-deg, 0deg),
+    transparent 0
+  );
+  pointer-events: none;
+}
+
+/* Three-tier precision chronograph ticks aligned to a common outer radius */
+.cloudlight-tick {
+  --length: 7px;
+  --tick-inset: calc(var(--cloudlight-tick-margin) + var(--length) / 2);
+  width: 1px;
+  height: var(--length);
+  left: calc(50% + (50% - var(--tick-inset)) * var(--x));
+  top: calc(50% + (50% - var(--tick-inset)) * var(--y));
+  background: var(--tick-color);
+  border-radius: 1px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.cloudlight-tick.minor {
+  --length: 7px;
+  width: 1px;
+  background: var(--tick-color);
+}
+
+.cloudlight-tick[data-tick-index$='5'] {
+  --length: 10px;
+  width: 1.5px;
+  background: var(--secondary-color);
+}
+
+.cloudlight-tick.major,
+.cloudlight-tick[data-tick-type='major'] {
+  --length: 14px;
+  width: 2.5px;
+  background: var(--major-tick-color);
+  z-index: 6;
+}
+
+/* Mondaine-inspired vermilion counterweight needle */
+.cloudlight-hand {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  width: var(--hand-width, 2.2px);
+  height: 44%;
+  background: var(--accent-color);
+  transform-origin: bottom center;
+  transform: translateX(-50%) rotate(var(--rotation, 0deg));
+  border-radius: 1.5px;
+  z-index: 10;
+  transition: transform var(--hand-transition);
+  filter: drop-shadow(2px 3px 2px rgba(15, 23, 42, 0.16));
+}
+
+/* Counterweight tail extending past the pivot */
+.cloudlight-hand::before {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 3px;
+  height: 18px;
+  transform: translateX(-50%);
+  background: var(--accent-color);
+  border-radius: 0 0 2px 2px;
+}
+
+/* Subtle Swiss railway disc accent near the needle tip */
+.cloudlight-hand::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--accent-color);
+}
+
+.cloudlight-hand.timer-progress-dynamic,
+.cloudlight-hand.timer-intensity-effects {
+  transform: translateX(-50%) rotate(var(--rotation, 0deg));
+  background: var(--accent-color);
+}
+
+.cloudlight-hand[data-animation-state='running'] {
+  transition: transform 1s linear;
+}
+
+.cloudlight-hand[data-animation-state='paused'] {
+  transition: none;
+}
+
+/* Two-layer machined center cap */
+.cloudlight-center-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--center-dot-size, 14px);
+  height: var(--center-dot-size, 14px);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 35%, #3f3f46, #18181b);
+  box-shadow: var(--center-dot-glow);
+  z-index: 20;
+}
+
+.cloudlight-center-dot::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: #f4f4f5;
+}
+
+/* Crisp tabular monospace readout */
+.theme-cloudlight .timer-text,
+.theme-cloudlight .timer-time-large {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Session indicators unified in charcoal and vermilion capsule */
+.theme-cloudlight .timer-dot {
+  width: 7px;
+  height: 7px;
+  border: none;
+  background: rgba(24, 24, 27, 0.16);
+}
+
+.theme-cloudlight .timer-dot.remaining {
+  border: none;
+  background: rgba(24, 24, 27, 0.16);
+}
+
+.theme-cloudlight .timer-dot.completed {
+  background: rgba(229, 57, 53, 0.55);
+}
+
+.theme-cloudlight .timer-dot.current {
+  width: 20px;
+  border-radius: 999px;
+  background: var(--accent-color);
+  box-shadow: 0 0 6px rgba(229, 57, 53, 0.3);
+  animation: cloudlight-dot-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes cloudlight-dot-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 4px rgba(229, 57, 53, 0.24);
+  }
+  50% {
+    box-shadow:
+      0 0 10px rgba(229, 57, 53, 0.45),
+      0 0 18px rgba(229, 57, 53, 0.22);
+  }
+}
+
+/* Seamless borderless icon controls matching Nightfall's hover glow */
+.theme-cloudlight .timer-button-minimal {
+  position: relative;
+  overflow: hidden;
+  color: var(--primary-color);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.theme-cloudlight .timer-button-minimal::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(229, 57, 53, 0.1) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity var(--transition-duration) ease;
+}
+
+.theme-cloudlight .timer-button-minimal:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.theme-cloudlight .button--theme,
+.theme-cloudlight .button--settings,
+.theme-cloudlight .timer-button-minimal:not(:disabled) {
+  animation: cloudlight-control-breathe 1350ms ease-in-out;
+}
+
+@keyframes cloudlight-control-breathe {
+  0% {
+    opacity: 0.14;
+    transform: scale(0.86);
+  }
+  52% {
+    opacity: 1;
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 10px rgba(229, 57, 53, 0.45)) drop-shadow(0 0 20px rgba(229, 57, 53, 0.24));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: drop-shadow(0 0 0 transparent);
+  }
+}
+
+.theme-cloudlight .timer-button-minimal:hover:not(:disabled) {
+  box-shadow:
+    var(--button-hover-shadow),
+    0 0 20px rgba(229, 57, 53, 0.18);
+}
+
+.theme-cloudlight .timer-button-minimal:hover:not(:disabled)::before {
+  opacity: 1;
+}
+
+/* Notification styles */
+.theme-cloudlight .notification {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow:
+    0 10px 15px -3px rgba(15, 23, 42, 0.1),
+    0 4px 6px -2px rgba(15, 23, 42, 0.05);
+  padding: 16px;
+  backdrop-filter: blur(8px);
+}
+
+.theme-cloudlight .notification.success {
+  border-color: var(--success-color);
+  background: rgba(16, 185, 129, 0.05);
+}
+
+.theme-cloudlight .notification.warning {
+  border-color: var(--warning-color);
+  background: rgba(245, 158, 11, 0.05);
+}
+
+.theme-cloudlight .notification.error {
+  border-color: var(--error-color);
+  background: rgba(229, 57, 53, 0.05);
+}
+
+/* Accessibility: honor reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .theme-cloudlight::after,
+  .theme-cloudlight .timer-dot.current,
+  .theme-cloudlight .button--theme,
+  .theme-cloudlight .button--settings,
+  .theme-cloudlight .timer-button-minimal:not(:disabled) {
+    animation: none;
+  }
+
+  .theme-cloudlight .timer-button-minimal::before {
+    transition: none;
+  }
+
+  .cloudlight-hand[data-animation-state='running'] {
+    transition: none;
+  }
+}

@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE, throwaway. Question: what should the Cloudlight (云光) light theme look like?
+  Three structurally different variants, switchable via ?variant=A|B|C, ← / → keys, or the bottom bar.
+  Every variant is driven by a single CSS variable --p (0..1), matching the real renderer's --progress / --progress-deg.
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PROTOTYPE · 云光主题优化对比 (A / B / C)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 24px 16px 88px;
+    background: #d8dce3;
+    font-family: -apple-system, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+    color: #1f2937;
+  }
+
+  .meta {
+    max-width: 420px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #475569;
+  }
+  .meta strong { color: #0f172a; font-weight: 600; }
+
+  /* ---------- Fake 350x500 desktop window ---------- */
+  .win {
+    --deg: calc(var(--p) * 360deg);
+    position: relative;
+    width: 350px;
+    height: 500px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow:
+      0 32px 64px -22px rgba(15, 23, 42, 0.35),
+      0 6px 16px -6px rgba(15, 23, 42, 0.14),
+      0 0 0 0.5px rgba(15, 23, 42, 0.18);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    isolation: isolate;
+    transition: background 320ms ease, color 320ms ease;
+  }
+
+  .titlebar {
+    width: 100%;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    position: relative;
+    z-index: 3;
+    background: rgba(255, 255, 255, 0.42);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    backdrop-filter: blur(8px);
+  }
+  .titlebar i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.1);
+    box-shadow: inset 0 1px 1px rgba(15, 23, 42, 0.12);
+  }
+  .titlebar span {
+    flex: 1;
+    text-align: center;
+    margin-right: 52px;
+    font-size: 12.5px;
+    font-weight: 600;
+    opacity: 0.45;
+    letter-spacing: 0.01em;
+  }
+
+  .topbar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 18px 0;
+    position: relative;
+    z-index: 3;
+  }
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: inherit;
+    opacity: 0.72;
+    transition: background 180ms ease, opacity 180ms ease;
+  }
+  .icon-btn:hover {
+    opacity: 1;
+    background: rgba(15, 23, 42, 0.05);
+  }
+  .icon { width: 19px; height: 19px; }
+
+  .stage {
+    width: 260px;
+    height: 260px;
+    margin-top: 8px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .digits {
+    margin-top: 20px;
+    font-size: 46px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    position: relative;
+    z-index: 2;
+  }
+
+  .dots {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    position: relative;
+    z-index: 2;
+  }
+  .dots b {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--dot-idle);
+    transition: width 200ms ease, background 200ms ease;
+  }
+  .dots b.done {
+    background: var(--accent);
+    opacity: 0.55;
+  }
+  .dots b.on {
+    width: 20px;
+    background: var(--accent);
+    box-shadow: var(--dot-glow, none);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: auto;
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 2;
+  }
+  .ctrl-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    color: inherit;
+    background: var(--ctrl-bg, transparent);
+    border: var(--ctrl-border, 1px solid transparent);
+    box-shadow: var(--ctrl-shadow, none);
+    opacity: 0.85;
+  }
+  .ctrl-btn .icon { width: 20px; height: 20px; }
+
+  /* Shared tick formula matching src/styles/components/timer-face.css */
+  .tick {
+    position: absolute;
+    left: calc(50% + (50% - var(--inset, 10px)) * var(--x));
+    top: calc(50% + (50% - var(--inset, 10px)) * var(--y));
+    transform: translate(-50%, -50%) rotate(var(--a));
+    border-radius: 1px;
+    pointer-events: none;
+  }
+
+  /* =====================================================================
+     VARIANT A · 精密瓷面 (Swiss Ceramic · Braun / Mondaine 工业设计风)
+     Sculpted ceramic bezel + machined progress groove + recessed enamel dial + counterweight hand
+     ===================================================================== */
+  .va-win {
+    background: linear-gradient(175deg, #fbfcfd 0%, #f1f3f6 52%, #e6eaef 100%);
+    color: #18181b;
+    --accent: #e53935;
+    --dot-idle: rgba(24, 24, 27, 0.16);
+    --dot-glow: 0 2px 8px rgba(229, 57, 53, 0.3);
+    --ctrl-bg: rgba(255, 255, 255, 0.72);
+    --ctrl-border: 1px solid rgba(15, 23, 42, 0.08);
+    --ctrl-shadow: 0 2px 6px rgba(15, 23, 42, 0.06), inset 0 1px 0 #fff;
+  }
+  /* Soft diagonal window light shaft — brighter than canvas, never muddy */
+  .va-win::before {
+    content: '';
+    position: absolute;
+    inset: -20%;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(125deg,
+        transparent 16%,
+        rgba(255, 255, 255, 0.72) 28%,
+        rgba(255, 255, 255, 0.18) 38%,
+        transparent 46%,
+        rgba(255, 255, 255, 0.45) 56%,
+        transparent 66%);
+    filter: blur(14px);
+    animation: va-sunbeam 14s ease-in-out infinite alternate;
+  }
+  @keyframes va-sunbeam {
+    0% { transform: translate3d(-12px, -8px, 0); opacity: 0.78; }
+    100% { transform: translate3d(14px, 10px, 0); opacity: 1; }
+  }
+  .va-win .digits {
+    font-family: 'Roboto Mono', 'SF Mono', ui-monospace, monospace;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #18181b;
+  }
+
+  .va-bezel {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    padding: 13px;
+    background:
+      conic-gradient(from 315deg,
+        #ffffff 0deg,
+        #eceff3 70deg,
+        #dce1e8 155deg,
+        #f2f4f7 240deg,
+        #ffffff 360deg);
+    box-shadow:
+      0 22px 42px -18px rgba(15, 23, 42, 0.28),
+      0 6px 14px -4px rgba(15, 23, 42, 0.1),
+      inset 0 2px 3px rgba(255, 255, 255, 0.98),
+      inset 0 -2px 4px rgba(15, 23, 42, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* Machined recessed progress channel in bezel */
+  .va-groove {
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.06);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+  }
+  .va-progress {
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: conic-gradient(#ef4444 0deg, #dc2626 var(--deg), transparent var(--deg));
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+    filter: drop-shadow(0 0 2px rgba(229, 57, 53, 0.35));
+  }
+  .va-face {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 28%, #ffffff 0%, #fcfcfd 65%, #f5f6f8 100%);
+    box-shadow:
+      inset 0 3px 10px rgba(15, 23, 42, 0.09),
+      inset 0 0 0 1px rgba(15, 23, 42, 0.06),
+      0 1px 0 rgba(255, 255, 255, 0.9);
+    overflow: hidden;
+  }
+  /* Subtle swept daylight shadow sector */
+  .va-sector {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+      rgba(229, 57, 53, 0.065) 0deg,
+      rgba(229, 57, 53, 0.025) calc(var(--deg) * 0.7),
+      rgba(229, 57, 53, 0.09) var(--deg),
+      transparent var(--deg)
+    );
+  }
+  .va-face .tick.minor { width: 1px; height: 7px; --inset: 9px; background: #cbd5e1; }
+  .va-face .tick.mid { width: 1.5px; height: 10px; --inset: 10.5px; background: #94a3b8; }
+  .va-face .tick.major { width: 2.5px; height: 14px; --inset: 12.5px; background: #18181b; }
+
+  /* Mondaine-inspired counterweight needle */
+  .va-hand {
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    width: 2.2px;
+    height: 44%;
+    background: #e53935;
+    transform-origin: bottom center;
+    transform: translateX(-50%) rotate(var(--deg));
+    border-radius: 1.5px;
+    z-index: 10;
+    filter: drop-shadow(2px 3px 2px rgba(15, 23, 42, 0.16));
+  }
+  /* Counterweight tail extending past center */
+  .va-hand::before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 3px;
+    height: 18px;
+    transform: translateX(-50%);
+    background: #e53935;
+    border-radius: 0 0 2px 2px;
+  }
+  /* Subtle tip detail */
+  .va-hand::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: #e53935;
+  }
+  /* Two-layer machined center hub */
+  .va-hub {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 35% 35%, #3f3f46, #18181b);
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.3);
+    z-index: 20;
+  }
+  .va-hub::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: #f4f4f5;
+  }
+
+  /* =====================================================================
+     VARIANT B · 晴空流云 (Airy Sky · Cloudlight 空气感通透风)
+     Sky-mist canvas + pure-white drifting clouds + sky-glass ring + gliding pearl bead
+     ===================================================================== */
+  .vb-win {
+    background: linear-gradient(180deg, #dce9f7 0%, #ebf3fb 50%, #f5f9fd 100%);
+    color: #1e293b;
+    --accent: #2563eb;
+    --dot-idle: rgba(37, 99, 235, 0.18);
+    --dot-glow: 0 2px 10px rgba(37, 99, 235, 0.28);
+    --ctrl-bg: rgba(255, 255, 255, 0.65);
+    --ctrl-border: 1px solid rgba(255, 255, 255, 0.9);
+    --ctrl-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+  }
+  /* Soft pure-white drifting clouds — brighter than sky, zero stain look */
+  .vb-win::before {
+    content: '';
+    position: absolute;
+    inset: -30px -80px;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(150px 68px at 18% 18%, rgba(255, 255, 255, 0.92), transparent 72%),
+      radial-gradient(190px 76px at 84% 26%, rgba(255, 255, 255, 0.8), transparent 72%),
+      radial-gradient(170px 70px at 26% 78%, rgba(255, 255, 255, 0.78), transparent 72%),
+      radial-gradient(140px 58px at 86% 86%, rgba(255, 255, 255, 0.72), transparent 72%);
+    filter: blur(8px);
+    animation: vb-clouds 18s ease-in-out infinite alternate;
+  }
+  /* Pure-white high-key sunlit sky sparkles (brighter than sky tint) */
+  .vb-win::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(3px 3px at 54px 86px, rgba(255, 255, 255, 0.98), transparent 70%),
+      radial-gradient(2.5px 2.5px at 292px 108px, rgba(255, 255, 255, 0.95), transparent 70%),
+      radial-gradient(3.5px 3.5px at 312px 264px, rgba(255, 255, 255, 0.92), transparent 70%),
+      radial-gradient(2.5px 2.5px at 42px 338px, rgba(255, 255, 255, 0.95), transparent 70%),
+      radial-gradient(3px 3px at 270px 418px, rgba(255, 255, 255, 0.92), transparent 70%);
+    animation: vb-sparkle 10s ease-in-out infinite alternate;
+  }
+  @keyframes vb-clouds {
+    0% { transform: translate3d(-18px, 0, 0); }
+    100% { transform: translate3d(22px, -6px, 0); }
+  }
+  @keyframes vb-sparkle {
+    0% { transform: translate3d(0, 6px, 0); opacity: 0.65; }
+    100% { transform: translate3d(8px, -10px, 0); opacity: 1; }
+  }
+  .vb-win .digits {
+    font-family: 'SF Pro Display', -apple-system, 'Inter', sans-serif;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+    color: #1e3a5f;
+  }
+
+  .vb-outer {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* Translucent daylight sky-ring echoing Nightfall's ring presence */
+  .vb-ring-track {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+      rgba(255, 255, 255, 0.95) 0deg,
+      rgba(191, 219, 254, 0.65) 120deg,
+      rgba(147, 197, 253, 0.45) 220deg,
+      rgba(255, 255, 255, 0.95) 360deg
+    );
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+  }
+  .vb-ring-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(#93c5fd 0deg, #3b82f6 55%, #1d4ed8 100%);
+    -webkit-mask:
+      radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px)),
+      conic-gradient(#000 0 var(--deg), transparent 0);
+    -webkit-mask-composite: source-in;
+    mask:
+      radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px)),
+      conic-gradient(#000 0 var(--deg), transparent 0);
+    mask-composite: intersect;
+  }
+  .vb-face {
+    position: relative;
+    width: calc(100% - 34px);
+    height: calc(100% - 34px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 22%, rgba(255, 255, 255, 0.98) 0%, rgba(246, 250, 255, 0.88) 72%, rgba(232, 242, 253, 0.82) 100%);
+    box-shadow:
+      0 20px 40px -16px rgba(37, 99, 235, 0.24),
+      0 4px 12px -4px rgba(30, 58, 95, 0.1),
+      inset 0 0 0 1.5px rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+  }
+  .vb-face .tick.minor { width: 1px; height: 6px; --inset: 10px; background: rgba(51, 84, 128, 0.22); }
+  .vb-face .tick.major { width: 2px; height: 11px; --inset: 12px; background: #335480; }
+
+  .vb-hand {
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    width: 2px;
+    height: 45%;
+    background: linear-gradient(to top, #1d4ed8, #60a5fa);
+    transform-origin: bottom center;
+    transform: translateX(-50%) rotate(var(--deg));
+    border-radius: 2px;
+    z-index: 10;
+    box-shadow: 0 0 8px rgba(59, 130, 246, 0.35);
+  }
+  /* Luminous sky pearl gliding on the outer ring */
+  .vb-orb-arm {
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    width: 0;
+    height: calc(50% - 5px);
+    transform-origin: bottom center;
+    transform: rotate(var(--deg));
+    z-index: 12;
+  }
+  .vb-orb-arm::after {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: -6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow:
+      0 0 0 2.5px rgba(59, 130, 246, 0.45),
+      0 2px 10px rgba(37, 99, 235, 0.45);
+  }
+  .vb-hub {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: #2563eb;
+    box-shadow: 0 0 0 3px #ffffff, 0 2px 8px rgba(37, 99, 235, 0.35);
+    z-index: 20;
+  }
+
+  /* =====================================================================
+     VARIANT C · 晨间日晷 (Warm Sundial · Architectural Ivory Paper)
+     Warm ivory paper + true diagonal sunbeam with bright white motes + hairline sundial & cast shadow
+     ===================================================================== */
+  .vc-win {
+    background: linear-gradient(168deg, #f7f3eb 0%, #efe9dc 55%, #e6dece 100%);
+    color: #2e2822;
+    --accent: #c85a32;
+    --dot-idle: rgba(46, 40, 34, 0.16);
+    --dot-glow: 0 2px 8px rgba(200, 90, 50, 0.25);
+    --ctrl-bg: rgba(255, 252, 246, 0.62);
+    --ctrl-border: 1px solid rgba(46, 40, 34, 0.1);
+    --ctrl-shadow: 0 2px 6px rgba(74, 58, 40, 0.07);
+  }
+  /* Diagonal morning sunbeam from top-right */
+  .vc-win::before {
+    content: '';
+    position: absolute;
+    inset: -25%;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(232deg,
+        transparent 18%,
+        rgba(255, 252, 244, 0.85) 33%,
+        rgba(255, 248, 232, 0.35) 45%,
+        transparent 58%);
+    filter: blur(12px);
+  }
+  /* Pure-WHITE sunlit dust motes (brighter than ivory!) clipped to the sunbeam zone */
+  .vc-win::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(2.6px 2.6px at 268px 74px, rgba(255, 255, 255, 0.98), transparent 70%),
+      radial-gradient(2.2px 2.2px at 224px 112px, rgba(255, 255, 255, 0.92), transparent 70%),
+      radial-gradient(3px 3px at 302px 146px, rgba(255, 255, 255, 0.95), transparent 70%),
+      radial-gradient(2.2px 2.2px at 142px 206px, rgba(255, 255, 255, 0.9), transparent 70%),
+      radial-gradient(2.8px 2.8px at 84px 298px, rgba(255, 255, 255, 0.95), transparent 70%),
+      radial-gradient(2.2px 2.2px at 188px 344px, rgba(255, 255, 255, 0.88), transparent 70%),
+      radial-gradient(2.6px 2.6px at 56px 394px, rgba(255, 255, 255, 0.94), transparent 70%);
+    background-size: 350px 440px;
+    -webkit-mask-image: linear-gradient(232deg, transparent 10%, #000 34%, #000 50%, transparent 72%);
+    mask-image: linear-gradient(232deg, transparent 10%, #000 34%, #000 50%, transparent 72%);
+    animation: vc-motes 16s linear infinite;
+  }
+  @keyframes vc-motes {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 -440px; }
+  }
+  .vc-win .digits {
+    font-family: 'SF Pro Display', 'Inter', -apple-system, sans-serif;
+    font-weight: 350;
+    letter-spacing: 0.03em;
+    color: #2e2822;
+  }
+
+  /* Thin architectural double-hairline sundial */
+  .vc-outer {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    padding: 10px;
+    border: 1px solid rgba(92, 74, 54, 0.18);
+    background: radial-gradient(circle at 72% 24%, #fffdf9 0%, #f8f4ec 68%, #ede5d6 100%);
+    box-shadow:
+      0 24px 44px -20px rgba(74, 58, 40, 0.28),
+      0 4px 12px -4px rgba(74, 58, 40, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* Inset terracotta progress hairline */
+  .vc-track {
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    border: 1px solid rgba(92, 74, 54, 0.12);
+    pointer-events: none;
+  }
+  .vc-progress {
+    position: absolute;
+    inset: 8.5px;
+    border-radius: 50%;
+    background: conic-gradient(#d8784e 0deg, #c85a32 var(--deg), transparent var(--deg));
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  }
+  .vc-face {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+  /* Warm sundial elapsed shadow wedge */
+  .vc-shadow-wedge {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+      rgba(138, 108, 76, 0.08) 0deg,
+      rgba(138, 108, 76, 0.03) calc(var(--deg) * 0.75),
+      rgba(200, 90, 50, 0.085) var(--deg),
+      transparent var(--deg)
+    );
+  }
+  .vc-face .tick.minor { width: 1px; height: 6px; --inset: 11px; background: rgba(92, 74, 54, 0.24); }
+  .vc-face .tick.major { width: 1.8px; height: 12px; --inset: 14px; background: #3f362d; }
+  .vc-face .tick.cardinal { width: 2.5px; height: 15px; --inset: 15.5px; background: #2e2822; }
+
+  /* Cast gnomon shadow offset slightly from the needle */
+  .vc-hand-shadow {
+    position: absolute;
+    left: calc(50% - 4px);
+    bottom: calc(50% - 5px);
+    width: 3px;
+    height: 44%;
+    background: linear-gradient(to top, rgba(74, 58, 40, 0.16), rgba(74, 58, 40, 0.03));
+    transform-origin: bottom center;
+    transform: translateX(-50%) rotate(var(--deg));
+    filter: blur(2px);
+    z-index: 8;
+  }
+  .vc-hand {
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    width: 2px;
+    height: 45%;
+    background: linear-gradient(to top, #b44a26, #d96b43);
+    transform-origin: bottom center;
+    transform: translateX(-50%) rotate(var(--deg));
+    border-radius: 1.5px;
+    z-index: 10;
+  }
+  .vc-hand::before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 2px;
+    height: 14px;
+    transform: translateX(-50%);
+    background: #b44a26;
+    border-radius: 0 0 1px 1px;
+  }
+  .vc-hub {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: #2e2822;
+    box-shadow: 0 0 0 2.5px #f8f4ec, 0 2px 6px rgba(74, 58, 40, 0.25);
+    z-index: 20;
+  }
+  .vc-hub::after {
+    content: '';
+    position: absolute;
+    inset: 3.5px;
+    border-radius: 50%;
+    background: #d96b43;
+  }
+
+  /* ---------- Prototype switcher chrome (not part of the design) ---------- */
+  .proto {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: #111827;
+    color: #f8fafc;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font: 12px/1 ui-monospace, 'SF Mono', monospace;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+    z-index: 100;
+  }
+  .proto button {
+    background: #374151;
+    color: #fff;
+    border: 0;
+    border-radius: 999px;
+    padding: 6px 11px;
+    cursor: pointer;
+    font: inherit;
+    transition: background 140ms ease;
+  }
+  .proto button:hover { background: #4b5563; }
+  .proto input { width: 150px; accent-color: #ef4444; }
+  .proto .label { min-width: 132px; text-align: center; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="meta" id="meta"></div>
+
+  <div class="win" id="win">
+    <div class="titlebar"><i></i><i></i><i></i><span>Tempus Ring</span></div>
+    <div class="topbar">
+      <div class="icon-btn" title="切换主题">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H16a6 6 0 0 0 6-6c0-4.4-4.5-8.4-10-8.4z"/></svg>
+      </div>
+      <div class="icon-btn" title="设置">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </div>
+    </div>
+
+    <div class="stage" id="stage"></div>
+    <div class="digits" id="digits">25:00</div>
+    <div class="dots"><b class="done"></b><b class="on"></b><b></b><b></b></div>
+
+    <div class="controls">
+      <div class="ctrl-btn" title="重置">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+      </div>
+      <div class="ctrl-btn" title="暂停">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="proto">
+    <button id="prev">←</button>
+    <span class="label" id="label"></span>
+    <button id="next">→</button>
+    <input id="slider" type="range" min="0" max="1" step="0.001" value="0.28" />
+    <button id="play">▶ 演示</button>
+  </div>
+
+<script>
+  const VARIANTS = {
+    A: {
+      name: '精密瓷面',
+      desc: '<strong>A · 精密瓷面（Braun / Mondaine）</strong>：立体拉丝表圈 + 细红进度凹槽 + 搪瓷内凹盘 + 配重红秒针 + 斜向窗光带，彻底告别黄点污渍。',
+      build: buildA,
+    },
+    B: {
+      name: '晴空流云',
+      desc: '<strong>B · 晴空流云（Airy Cloudlight）</strong>：极淡晴空雾蓝底 + 比天空更亮的纯白流云与高光点 + 悬浮玻璃内盘 + 外圈天蓝进度环与光珠。',
+      build: buildB,
+    },
+    C: {
+      name: '晨间日晷',
+      desc: '<strong>C · 晨间日晷（Warm Sundial）</strong>：温润象牙纸底 + 真实斜向阳光束与纯白逆光浮尘 + 极细双线建筑表圈 + 指针实体偏移日影。',
+      build: buildC,
+    },
+  };
+
+  const keys = Object.keys(VARIANTS);
+  const win = document.getElementById('win');
+  const stage = document.getElementById('stage');
+  const meta = document.getElementById('meta');
+  const params = new URLSearchParams(location.search);
+  let current = keys.includes(params.get('variant')) ? params.get('variant') : 'A';
+  let p = Number(params.get('p') ?? 0.28);
+
+  function buildTicks(mode) {
+    let html = '';
+    for (let i = 0; i < 100; i++) {
+      const a = i * 3.6;
+      const r = ((a - 90) * Math.PI) / 180;
+      let cls = 'minor';
+      if (mode === 'A') {
+        if (i % 10 === 0) cls = 'major';
+        else if (i % 5 === 0) cls = 'mid';
+      } else if (mode === 'B') {
+        if (i % 10 === 0) cls = 'major';
+      } else {
+        if (i % 25 === 0) cls = 'cardinal';
+        else if (i % 10 === 0) cls = 'major';
+      }
+      html += `<i class="tick ${cls}" style="--a:${a}deg;--x:${Math.cos(r)};--y:${Math.sin(r)}"></i>`;
+    }
+    return html;
+  }
+
+  function buildA() {
+    return `
+      <div class="va-bezel">
+        <div class="va-groove"></div>
+        <div class="va-progress"></div>
+        <div class="va-face">
+          <div class="va-sector"></div>
+          ${buildTicks('A')}
+          <div class="va-hand"></div>
+          <div class="va-hub"></div>
+        </div>
+      </div>`;
+  }
+
+  function buildB() {
+    return `
+      <div class="vb-outer">
+        <div class="vb-ring-track"></div>
+        <div class="vb-ring-fill"></div>
+        <div class="vb-face">
+          ${buildTicks('B')}
+          <div class="vb-hand"></div>
+          <div class="vb-hub"></div>
+        </div>
+        <div class="vb-orb-arm"></div>
+      </div>`;
+  }
+
+  function buildC() {
+    return `
+      <div class="vc-outer">
+        <div class="vc-track"></div>
+        <div class="vc-progress"></div>
+        <div class="vc-face">
+          <div class="vc-shadow-wedge"></div>
+          ${buildTicks('C')}
+          <div class="vc-hand-shadow"></div>
+          <div class="vc-hand"></div>
+          <div class="vc-hub"></div>
+        </div>
+      </div>`;
+  }
+
+  function render() {
+    win.className = `win v${current.toLowerCase()}-win`;
+    stage.innerHTML = VARIANTS[current].build();
+    meta.innerHTML = VARIANTS[current].desc;
+    document.getElementById('label').textContent = `${current} · ${VARIANTS[current].name}`;
+    update();
+  }
+
+  function update() {
+    win.style.setProperty('--p', String(p));
+    document.getElementById('slider').value = String(p);
+    const left = Math.round(25 * 60 * (1 - p));
+    document.getElementById('digits').textContent =
+      `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+  }
+
+  function go(step) {
+    current = keys[(keys.indexOf(current) + step + keys.length) % keys.length];
+    const url = new URL(location.href);
+    url.searchParams.set('variant', current);
+    history.replaceState(null, '', url);
+    render();
+  }
+
+  document.getElementById('prev').onclick = () => go(-1);
+  document.getElementById('next').onclick = () => go(1);
+  document.getElementById('slider').oninput = (e) => {
+    p = Number(e.target.value);
+    update();
+  };
+
+  let timer;
+  document.getElementById('play').onclick = (e) => {
+    if (timer) {
+      clearInterval(timer);
+      timer = undefined;
+      e.target.textContent = '▶ 演示';
+      return;
+    }
+    e.target.textContent = '❚❚ 暂停';
+    timer = setInterval(() => {
+      p = p >= 1 ? 0 : Math.min(1, p + 0.0025);
+      update();
+    }, 30);
+  };
+
+  addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea, [contenteditable]')) return;
+    if (e.key === 'ArrowLeft') go(-1);
+    if (e.key === 'ArrowRight') go(1);
+  });
+
+  render();
+</script>
+</body>
+</html>

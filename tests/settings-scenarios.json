@@ -1,0 +1,9 @@
+[
+  {"input":{"workDuration":1,"shortBreakDuration":7200,"longBreakDuration":7201,"sessionsUntilLongBreak":1},"expected":{"work_duration":1,"short_break_duration":7200,"sessions_until_long_break":1}},
+  {"input":{"workDuration":7201,"shortBreakDuration":0.5,"longBreakDuration":1,"sessionsUntilLongBreak":11},"expected":{"long_break_duration":1}},
+  {"input":{}, "expected":{"theme":"cloudlight","language":"en","work_duration":1500,"short_break_duration":300,"long_break_duration":900,"sessions_until_long_break":4,"auto_start_breaks":false,"auto_start_pomodoros":false,"notifications_enabled":true,"sound_enabled":true,"volume":0.7}},
+  {"input":{"work_duration":9.0,"shortBreakDuration":65,"language":"ja","auto_start_breaks":true},"expected":{"work_duration":9,"short_break_duration":65,"language":"ja","auto_start_breaks":true}},
+  {"input":{"theme":"nightfall","workDuration":-1,"long_break_duration":7201,"sessionsUntilLongBreak":0,"volume":2,"language":"zz","notifications_enabled":false},"expected":{"theme":"nightfall","notifications_enabled":false}},
+  {"input":{"theme":"missing","soundEnabled":"true","autoStartPomodoros":true,"sessions_until_long_break":10,"language":"zh-TW","volume":0.0},"expected":{"auto_start_pomodoros":true,"sessions_until_long_break":10,"language":"zh-TW","volume":0.0}},
+  {"input":{"workDuration":2000,"short_break_duration":null,"longBreakDuration":7200,"volume":0.5,"soundEnabled":false},"expected":{"work_duration":2000,"long_break_duration":7200,"volume":0.5,"sound_enabled":false}}
+]

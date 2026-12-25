@@ -1,0 +1,12 @@
+@import 'tailwindcss/preflight.css';
+@import './unified-theme-variables.css';
+@import './theme-colors.css';
+@import './base/reset.css';
+@import './base/animations.css';
+@import './settings-panel.css';
+
+/* Commit ink and surface colors together even when WebKit pauses transitions. */
+.settings-window-shell
+  :is(.settings-select, .settings-input, .settings-btn, .settings-nav-item, .settings-checkbox-input) {
+  transition-property: opacity;
+}

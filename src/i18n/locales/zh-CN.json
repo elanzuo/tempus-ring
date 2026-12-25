@@ -1,0 +1,148 @@
+{
+  "timer": {
+    "start": "开始",
+    "pause": "暂停",
+    "paused": "已暂停",
+    "resume": "继续",
+    "reset": "重置",
+    "work": "工作",
+    "shortBreak": "短休息",
+    "longBreak": "长休息",
+    "session": "番茄钟",
+    "sessions": "个番茄钟",
+    "completed": "已完成",
+    "remaining": "剩余",
+    "timeFormat": {
+      "minutes": "{count}分",
+      "seconds": "{count}秒",
+      "minutesSeconds": "{minutes}:{seconds}"
+    }
+  },
+  "tray": {
+    "start": "开始计时",
+    "pause": "暂停计时",
+    "resume": "继续计时",
+    "reset": "重置计时器",
+    "settings": "设置…",
+    "showHide": "显示或隐藏窗口",
+    "quit": "退出 Tempus Ring",
+    "waiting": "等待中",
+    "running": "计时中"
+  },
+  "settings": {
+    "feedback": {
+      "load": "无法读取设置，暂时使用默认值。",
+      "preview": "预览失败，请重试。",
+      "save": "无法保存，请检查存储空间和权限后重试。",
+      "apply": "已保存的设置未能生效，请在设置中重新应用。",
+      "invalid": "请检查输入的设置值。",
+      "restore": "原外观暂时无法恢复，请重试或放弃修改。",
+      "retry": "重新应用",
+      "theme": "未能应用{saved}，当前显示{current}。",
+      "digital": "未能显示{saved}，当前使用纯数字模式。",
+      "language": "未能应用{saved}，当前使用{current}。",
+      "timer": "已保存的计时设置尚未生效。",
+      "notifications": "已保存的提醒设置尚未生效。",
+      "conflict": "请先保存或取消有冲突的修改，再重新应用。",
+      "discard": "放弃修改并关闭",
+      "restoreAgain": "重试恢复",
+      "unavailable": "{name}（暂时不可用）",
+      "audio": "音频输出暂时不可用。"
+    },
+    "title": "设置",
+    "appearance": "外观",
+    "theme": "主题",
+    "language": "语言",
+    "durations": "时长设置",
+    "workDuration": "工作时长",
+    "shortBreakDuration": "短休息时长",
+    "longBreakDuration": "长休息时长",
+    "sessionsUntilLongBreak": "长休息前的工作轮数",
+    "autoStart": "自动开始",
+    "autoStartBreaks": "自动开始休息",
+    "autoStartPomodoros": "自动开始番茄钟",
+    "notifications": "通知",
+    "sound": "声音",
+    "desktop": "桌面通知",
+    "minutes": "分钟",
+    "descriptions": {
+      "sessionsUntilLongBreak": "进行长休息前需要完成的工作轮数。通常为4轮（2小时工作时间）。",
+      "autoStartBreaks": "工作时间结束后自动开始休息计时器。",
+      "autoStartPomodoros": "休息时间结束后自动开始工作计时器。",
+      "desktop": "工作或休息自然结束时显示系统通知。",
+      "sound": "工作或休息自然结束时播放提示音。"
+    },
+    "notificationPermission": {
+      "permission": {
+        "granted": "已授权通知权限",
+        "denied": "通知权限被拒绝",
+        "notRequested": "尚未请求通知权限",
+        "request": "请求权限",
+        "openSettings": "打开浏览器设置",
+        "description": "请授权通知权限以接收番茄钟完成提醒。",
+        "browserInstructions": "请在浏览器设置中手动启用此网站的通知权限。通常在地址栏左侧的锁形图标 → 网站设置 → 通知中找到。",
+        "unknown": "无法确认系统通知权限",
+        "systemInstructions": "请在系统设置中查看应用的通知权限。",
+        "test": "测试通知",
+        "unavailable": "系统通知连续发送失败"
+      }
+    }
+  },
+  "theme": {
+    "switch": "切换主题",
+    "switchTo": "切换到{themeName}",
+    "disabledWhileRunning": "停止番茄钟以切换主题"
+  },
+  "themes": {
+    "cloudlight": "云光",
+    "dawnDusk": "霞光环",
+    "dawn-dusk": "霞光环",
+    "nightfall": "夜幕"
+  },
+  "languages": {
+    "en": "English",
+    "zh-CN": "简体中文",
+    "zh-TW": "繁體中文",
+    "ja": "日本語"
+  },
+  "notifications": {
+    "workComplete": {
+      "title": "工作完成！",
+      "body": "该休息了。您已完成 {sessions} 个番茄钟。"
+    },
+    "breakComplete": {
+      "title": "休息完成！",
+      "body": "准备好继续工作了吗？"
+    },
+    "longBreakComplete": {
+      "title": "长休息完成！",
+      "body": "恢复活力，准备开始新一轮！"
+    },
+    "test": {
+      "title": "Tempus Ring 测试",
+      "body": "这是一条测试通知。"
+    }
+  },
+  "stats": {
+    "title": "统计",
+    "today": "今天",
+    "thisWeek": "本周",
+    "thisMonth": "本月",
+    "totalSessions": "总番茄钟数",
+    "totalTime": "总时间",
+    "averageSession": "平均时长",
+    "streak": "当前连续",
+    "export": "导出数据"
+  },
+  "common": {
+    "save": "保存",
+    "cancel": "取消",
+    "close": "关闭",
+    "ok": "确定",
+    "yes": "是",
+    "no": "否",
+    "loading": "加载中...",
+    "error": "错误",
+    "success": "成功"
+  }
+}

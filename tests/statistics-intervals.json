@@ -1,0 +1,10 @@
+[
+  {"startTime":"2024-02-29t12:00:00.000002z","endTime":"2024-02-29T12:00:01.000001z","valid":true},
+  {"startTime":"2024-02-29t12:00:00.000002z","endTime":"2024-02-29T12:00:00.000001Z","valid":false},
+  {"startTime":"2024-02-29T12:00:00Z","endTime":"2024-02-29T11:59:00Z","valid":false},
+  {"startTime":"2024-02-29T12:00:00Z","endTime":"2024-02-29T13:00:00+02:00","valid":false},
+  {"startTime":"2024-02-29T12:00:00.000002Z","endTime":"2024-02-29T12:00:00.000001Z","valid":false},
+  {"startTime":"2024-02-29T12:00:00Z","endTime":"2024-02-29T13:00:00+01:00","valid":true},
+  {"startTime":"2024-02-29T12:00:00+02:00","endTime":"2024-02-29T11:00:00Z","valid":true},
+  {"startTime":"2024-02-29T23:59:00Z","endTime":"2024-03-01T00:00:00Z","valid":true}
+]

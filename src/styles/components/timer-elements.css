@@ -1,0 +1,146 @@
+/* BEM 组件样式系统 - Components with BEM Naming */
+/* 采用块(Block)、元素(Element)、修饰符(Modifier) 命名规范 */
+
+/* ==============================================
+   定时器组件 - Timer Component
+   ============================================== */
+
+/* 定时器容器 - Timer Container Block */
+.timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--timer-section-gap);
+  font-family: var(--font-family-primary);
+}
+
+/* 定时器显示 - Timer Display Element */
+.timer__display {
+  width: var(--timer-size);
+  height: var(--timer-size);
+  position: relative;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--clock-gradient, var(--surface-color));
+  border: var(--clock-outer-border, 2px solid var(--border-color));
+  box-shadow: var(--shadow-md);
+  margin: 0 auto;
+}
+
+/* 定时器时钟面 - Timer Clock Face Element */
+.timer__clock-face {
+  position: relative;
+  width: 95%;
+  height: 95%;
+  background: var(--clock-inner-bg, var(--surface-color));
+  border-radius: 50%;
+  border: 2px solid var(--border-color);
+  overflow: visible;
+}
+
+/* 定时器指针 - Timer Hand Element */
+.timer__hand {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  width: var(--hand-width);
+  height: var(--hand-length);
+  background: var(--accent-color);
+  transform-origin: bottom center;
+  transform: translateX(-50%) rotate(var(--rotation, 0deg));
+  border-radius: 1px;
+  z-index: var(--z-hand);
+  transition: var(--hand-transition);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* 定时器指针修饰符 - Hand Modifiers */
+.timer__hand--dynamic {
+  transform: translateX(-50%) rotate(var(--rotation, 0deg));
+}
+
+.timer__hand--intensity {
+  --computed-intensity: calc(var(--intensity, 0) * 1.2);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.2 + var(--computed-intensity) * 0.1));
+}
+
+/* 定时器中心点 - Timer Center Dot Element */
+.timer__center-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--center-dot-size);
+  height: var(--center-dot-size);
+  background: var(--primary-color);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  z-index: var(--z-center-dot);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* 定时器刻度 - Timer Ticks Element */
+.timer__tick {
+  position: absolute;
+  border-radius: 0.5px;
+  pointer-events: none;
+  z-index: var(--z-ticks);
+}
+
+/* 定时器刻度修饰符 - Tick Modifiers */
+.timer__tick--minor {
+  width: var(--tick-width-minor);
+  height: var(--tick-length-minor);
+  background: var(--tick-color);
+  opacity: 0.8;
+}
+
+.timer__tick--major {
+  width: var(--tick-width-major);
+  height: var(--tick-length-major);
+  background: var(--major-tick-color);
+  opacity: 1;
+}
+
+/* 定时器进度环 - Timer Progress Ring Element */
+.timer__progress-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: var(--ring-width) solid transparent;
+  border-top-color: var(--accent-color);
+  border-radius: 50%;
+  z-index: var(--z-progress);
+  transition: transform var(--duration-normal) var(--ease-linear);
+  transform: rotate(calc(var(--progress, 0) * 360deg));
+}
+
+/* 定时器文本显示 - Timer Text Element */
+.timer__text {
+  font-family: var(--font-mono);
+  font-size: var(--time-font-size);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  color: var(--text-color);
+  margin: var(--timer-element-gap) 0;
+  letter-spacing: -0.02em;
+}
+
+/* 定时器状态指示 - Timer State Element */
+.timer__state {
+  background: var(--surface-color);
+  color: var(--text-color);
+  padding: 6px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  font-size: var(--ui-font-size-sm);
+  font-weight: 600;
+  text-transform: capitalize;
+  margin: var(--timer-element-gap) 0;
+  box-shadow: var(--shadow-sm);
+}

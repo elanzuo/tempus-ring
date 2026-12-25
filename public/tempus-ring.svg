@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 256 256">
+  <title>Tempus Ring — Concept C (Frameless Ceramic Dial)</title>
+  <defs>
+    <!-- Ambient drop shadow for standalone circular dial -->
+    <filter id="dial-shadow" x="-16%" y="-14%" width="132%" height="136%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blur"/>
+      <feOffset in="blur" dy="7" result="offset"/>
+      <feColorMatrix in="offset" type="matrix"
+        values="0 0 0 0 0.06  0 0 0 0 0.09  0 0 0 0 0.16  0 0 0 0.18 0" result="shadow"/>
+      <feMerge>
+        <feMergeNode in="shadow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="ring-shadow" x="-22%" y="-22%" width="144%" height="148%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3.6" result="blur"/>
+      <feOffset in="blur" dy="2.5" result="offset"/>
+      <feColorMatrix in="offset" type="matrix"
+        values="0 0 0 0 0.88  0 0 0 0 0.18  0 0 0 0 0.22  0 0 0 0.30 0" result="shadow"/>
+      <feMerge>
+        <feMergeNode in="shadow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="hand-shadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/>
+      <feOffset in="blur" dy="2.2" result="offset"/>
+      <feColorMatrix in="offset" type="matrix"
+        values="0 0 0 0 0.55  0 0 0 0 0.08  0 0 0 0 0.10  0 0 0 0.28 0" result="shadow"/>
+      <feMerge>
+        <feMergeNode in="shadow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Machined outer rim -->
+    <linearGradient id="rim-grad" x1="0.18" y1="0" x2="0.82" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#edf1f6"/>
+      <stop offset="100%" stop-color="#cfd6e2"/>
+    </linearGradient>
+
+    <linearGradient id="rim-stroke" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#b4bfce"/>
+    </linearGradient>
+
+    <linearGradient id="track-grad" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#dfe5ee"/>
+      <stop offset="100%" stop-color="#edf1f6"/>
+    </linearGradient>
+
+    <!-- Inner ceramic face -->
+    <radialGradient id="face-grad" cx="40%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="76%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#edf1f7"/>
+    </radialGradient>
+
+    <radialGradient id="face-inset" cx="50%" cy="46%" r="54%">
+      <stop offset="85%" stop-color="#0f172a" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.07"/>
+    </radialGradient>
+
+    <radialGradient id="sector-grad" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#ff6b57" stop-opacity="0.03"/>
+      <stop offset="65%" stop-color="#ef4444" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#e11d48" stop-opacity="0.17"/>
+    </radialGradient>
+
+    <linearGradient id="ring-grad" x1="0.15" y1="0" x2="0.7" y2="1">
+      <stop offset="0%" stop-color="#ff9466"/>
+      <stop offset="48%" stop-color="#f44336"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+
+    <linearGradient id="hand-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="55%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+
+    <linearGradient id="hub-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Standalone Machined Ceramic Body -->
+  <g filter="url(#dial-shadow)">
+    <circle cx="128" cy="128" r="106" fill="url(#rim-grad)" stroke="url(#rim-stroke)" stroke-width="1.4"/>
+  </g>
+  <circle cx="128" cy="128" r="104.5" fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="1.2"/>
+
+  <!-- Inner Dial Face -->
+  <circle cx="128" cy="128" r="85" fill="url(#face-grad)"/>
+
+  <!-- 25-Minute Focus Sector -->
+  <path d="M 128 128 L 128 43 A 85 85 0 0 1 170.5 201.61 Z" fill="url(#sector-grad)"/>
+
+  <!-- Subtle inset ring -->
+  <circle cx="128" cy="128" r="85" fill="url(#face-inset)"/>
+
+  <!-- Recessed Ring Track -->
+  <circle cx="128" cy="128" r="92" fill="none" stroke="url(#track-grad)" stroke-width="14"/>
+  <circle cx="128" cy="128" r="85" fill="none" stroke="#cbd5e1" stroke-opacity="0.55" stroke-width="1"/>
+
+  <!-- 25-Minute Active Progress Ring (12 o'clock → 5 o'clock) -->
+  <path d="M 128 36 A 92 92 0 0 1 174 207.67"
+        fill="none" stroke="url(#ring-grad)" stroke-width="13.5" stroke-linecap="round"
+        filter="url(#ring-shadow)"/>
+
+  <!-- 12 Precision Ticks -->
+  <g stroke-linecap="round">
+    <!-- Cardinal ticks: 12, 3, 6, 9 -->
+    <line x1="128" y1="52" x2="128" y2="67" stroke="#1e293b" stroke-width="7.8"/>
+    <line x1="128" y1="52" x2="128" y2="67" stroke="#1e293b" stroke-width="7.8" transform="rotate(90 128 128)"/>
+    <line x1="128" y1="52" x2="128" y2="67" stroke="#1e293b" stroke-width="7.8" transform="rotate(180 128 128)"/>
+    <line x1="128" y1="52" x2="128" y2="67" stroke="#1e293b" stroke-width="7.8" transform="rotate(270 128 128)"/>
+    <!-- Active sector ticks (5 o'clock omitted so the hand aligns cleanly without color clash) -->
+    <line x1="128" y1="52" x2="128" y2="62" stroke="#f06a6a" stroke-width="4.6" transform="rotate(30 128 128)"/>
+    <line x1="128" y1="52" x2="128" y2="62" stroke="#e95252" stroke-width="4.6" transform="rotate(60 128 128)"/>
+    <line x1="128" y1="52" x2="128" y2="62" stroke="#e13c4f" stroke-width="4.6" transform="rotate(120 128 128)"/>
+    <!-- Inactive ticks -->
+    <line x1="128" y1="52" x2="128" y2="62" stroke="#8594a8" stroke-width="4.4" transform="rotate(210 128 128)"/>
+    <line x1="128" y1="52" x2="128" y2="62" stroke="#8594a8" stroke-width="4.4" transform="rotate(240 128 128)"/>
+    <line x1="128" y1="52" x2="128" y2="62" stroke="#8594a8" stroke-width="4.4" transform="rotate(300 128 128)"/>
+    <line x1="128" y1="52" x2="128" y2="62" stroke="#8594a8" stroke-width="4.4" transform="rotate(330 128 128)"/>
+  </g>
+
+  <!-- Tapered Hand pointing to 5 o'clock (150° = 25 min mark); shadow stays outside rotation so dy points downward -->
+  <g filter="url(#hand-shadow)">
+    <g transform="rotate(150 128 128)">
+      <path d="M 124.7 64.5 A 3.3 3.3 0 0 1 131.3 64.5 L 134 143 A 6 6 0 0 1 122 143 Z"
+            fill="url(#hand-grad)"/>
+    </g>
+  </g>
+
+  <!-- Precision Center Hub -->
+  <circle cx="128" cy="130" r="12.8" fill="#0f172a" fill-opacity="0.18"/>
+  <circle cx="128" cy="128" r="12.8" fill="url(#hub-grad)"/>
+  <circle cx="128" cy="128" r="4.4" fill="#f8fafc"/>
+</svg>

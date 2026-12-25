@@ -1,0 +1,446 @@
+/* Afterglow Ring (霞光环) - thin sky-gradient ring whose tip colour tells the time of day */
+/* Theme id stays `dawn-dusk` so saved preferences keep working. Palette tokens live in theme-colors.css */
+
+.theme-dawn-dusk {
+  --timer-size: 260px;
+  --timer-size-large: 280px;
+  --timer-size-xl: 320px;
+  --timer-size-mobile: 240px;
+  --timer-size-small: 200px;
+  --hand-transition: transform 1000ms linear;
+
+  /* Ring geometry shared by the track, fill, start dot and cap */
+  --afterglow-stroke: 10px;
+  --afterglow-gap: 16px;
+  --afterglow-ring-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--afterglow-stroke) - 0.5px),
+    #000 calc(100% - var(--afterglow-stroke))
+  );
+  --afterglow-sky: conic-gradient(
+    #f6be89 0deg,
+    #f19a72 72deg,
+    #e57c8b 160deg,
+    #a567ad 250deg,
+    #5958a1 320deg,
+    #3d4182 360deg
+  );
+}
+
+.theme-dawn-dusk body {
+  position: relative;
+  background: var(--body-background);
+  overflow: hidden;
+}
+
+.theme-dawn-dusk body #app {
+  position: relative;
+  z-index: 1;
+}
+
+/* Soft apricot-to-twilight ambient sky wash behind the dial */
+.theme-dawn-dusk::before {
+  content: '';
+  position: fixed;
+  inset: -12%;
+  background:
+    radial-gradient(85% 58% at 16% 6%, rgba(251, 196, 148, 0.42), transparent 68%),
+    radial-gradient(90% 62% at 86% 96%, rgba(164, 132, 198, 0.28), transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  animation: afterglow-sky-drift 16s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes afterglow-sky-drift {
+  0% {
+    transform: translate3d(-8px, -6px, 0);
+    opacity: 0.84;
+  }
+  100% {
+    transform: translate3d(10px, 8px, 0);
+    opacity: 1;
+  }
+}
+
+/* Ring host: pseudo-elements draw the track and the progress fill */
+.dawn-dusk-outer-ring {
+  position: relative;
+  width: var(--timer-size, 260px);
+  height: var(--timer-size, 260px);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  overflow: visible;
+  box-sizing: border-box;
+  isolation: isolate;
+}
+
+.dawn-dusk-outer-ring::before,
+.dawn-dusk-outer-ring::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Faint unfilled track */
+.dawn-dusk-outer-ring::before {
+  background: var(--dial-progress-track);
+  -webkit-mask: var(--afterglow-ring-mask);
+  mask: var(--afterglow-ring-mask);
+  z-index: 0;
+}
+
+/* Elapsed arc: fixed sky gradient revealed up to the progress angle */
+.dawn-dusk-outer-ring::after {
+  background: var(--afterglow-sky);
+  -webkit-mask: var(--afterglow-ring-mask), conic-gradient(#000 0 var(--progress-deg, 0deg), transparent 0);
+  -webkit-mask-composite: source-in;
+  mask: var(--afterglow-ring-mask), conic-gradient(#000 0 var(--progress-deg, 0deg), transparent 0);
+  mask-composite: intersect;
+  z-index: 1;
+}
+
+/* Frosted inner dial floating inside the ring */
+.dawn-dusk-clock-face {
+  position: relative;
+  width: calc(100% - (var(--afterglow-stroke) + var(--afterglow-gap)) * 2);
+  height: calc(100% - (var(--afterglow-stroke) + var(--afterglow-gap)) * 2);
+  border-radius: 50%;
+  background: var(--clock-gradient);
+  box-shadow:
+    0 18px 40px -18px rgba(70, 50, 110, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+  overflow: visible;
+  z-index: 2;
+}
+
+/* Layered celestial core: warm sunlit pearl + aura fades into twilight moon + mist */
+.dawn-dusk-clock-face::before,
+.dawn-dusk-clock-face::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.dawn-dusk-clock-face::before {
+  background: radial-gradient(
+    circle,
+    #fff8ec 0%,
+    #f7ba82 9%,
+    rgba(247, 186, 130, 0.34) 17%,
+    rgba(255, 206, 162, 0.14) 40%,
+    rgba(255, 206, 162, 0) 70%
+  );
+  opacity: calc(1 - var(--progress, 0));
+}
+
+.dawn-dusk-clock-face::after {
+  background: radial-gradient(
+    circle,
+    #f8f7ff 0%,
+    #b7afe4 9%,
+    rgba(148, 136, 208, 0.36) 18%,
+    rgba(148, 136, 208, 0.14) 42%,
+    rgba(148, 136, 208, 0) 70%
+  );
+  opacity: var(--progress, 0);
+}
+
+/* The hand is an invisible arm that carries the bead along the ring centre line */
+.dawn-dusk-hand {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  width: 0;
+  height: calc(50% + var(--afterglow-gap) + var(--afterglow-stroke) / 2);
+  transform-origin: bottom center;
+  transform: rotate(var(--rotation, 0deg));
+  z-index: 10;
+  transition: transform var(--hand-transition, 1000ms linear);
+  will-change: transform;
+}
+
+.dawn-dusk-hand::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #ffffff 0%, #fffaf6 68%, #f3ebf7 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(212, 115, 83, 0.28),
+    0 3px 10px rgba(60, 40, 90, 0.32),
+    0 0 0 2.5px rgba(255, 255, 255, 0.72);
+}
+
+.dawn-dusk-hand[data-animation-state='running'] {
+  transition: transform 1s linear;
+}
+
+.dawn-dusk-hand[data-animation-state='paused'] {
+  transition: none;
+}
+
+/* Repurpose the unused pivot node as the 12 o'clock rounded start cap above the track */
+.dawn-dusk-center-dot {
+  position: absolute;
+  left: 50%;
+  top: calc(-1 * (var(--afterglow-gap) + var(--afterglow-stroke)));
+  width: var(--afterglow-stroke);
+  height: var(--afterglow-stroke);
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: #f6be89;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Marks sit inside the frosted dial, with a whisper-thin inner orbital ring */
+.dawn-dusk-ticks {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.dawn-dusk-ticks::before {
+  content: '';
+  position: absolute;
+  inset: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(95, 86, 134, 0.065);
+  pointer-events: none;
+}
+
+/* Keep all 100 DOM ticks mounted; reveal a symmetrical 12-hour dial (4 quarter strokes + 8 dots) */
+.dawn-dusk-tick {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.dawn-dusk-tick[data-tick-index='8'],
+.dawn-dusk-tick[data-tick-index='17'],
+.dawn-dusk-tick[data-tick-index='33'],
+.dawn-dusk-tick[data-tick-index='42'],
+.dawn-dusk-tick[data-tick-index='58'],
+.dawn-dusk-tick[data-tick-index='67'],
+.dawn-dusk-tick[data-tick-index='83'],
+.dawn-dusk-tick[data-tick-index='92'] {
+  --length: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  left: calc(50% + (50% - 12px) * var(--x));
+  top: calc(50% + (50% - 12px) * var(--y));
+  background: var(--tick-color);
+  opacity: 1;
+}
+
+/* Quarter marks become short strokes */
+.dawn-dusk-tick[data-tick-index='0'],
+.dawn-dusk-tick[data-tick-index='25'],
+.dawn-dusk-tick[data-tick-index='50'],
+.dawn-dusk-tick[data-tick-index='75'] {
+  --length: 10px;
+  width: 2px;
+  height: 10px;
+  border-radius: 1px;
+  left: calc(50% + (50% - 12px) * var(--x));
+  top: calc(50% + (50% - 12px) * var(--y));
+  background: var(--major-tick-color);
+  opacity: 1;
+}
+
+.theme-dawn-dusk .timer-container {
+  width: var(--timer-size, 260px);
+  height: var(--timer-size, 260px);
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.theme-dawn-dusk .timer-display {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Light, airy tabular numerals instead of a heavy monospace */
+.theme-dawn-dusk .timer-text,
+.theme-dawn-dusk .timer-time-large {
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-weight: 250;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  text-shadow: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Session dots: small quiet dots, current session as a pill.
+   Base styles force opacity: 1 !important, so softness comes from colour alpha. */
+.theme-dawn-dusk .timer-dot {
+  width: 7px;
+  height: 7px;
+  border: none;
+  background: rgba(46, 38, 64, 0.18);
+}
+
+.theme-dawn-dusk .timer-dot.remaining {
+  border: none;
+  background: rgba(46, 38, 64, 0.18);
+}
+
+.theme-dawn-dusk .timer-dot.completed {
+  background: var(--accent-color);
+}
+
+.theme-dawn-dusk .timer-dot.current {
+  width: 20px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #f6be89 0%, #e57c8b 100%);
+  box-shadow: 0 0 6px rgba(229, 124, 139, 0.3);
+  animation: afterglow-dot-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes afterglow-dot-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 4px rgba(229, 124, 139, 0.24);
+  }
+  50% {
+    box-shadow:
+      0 0 10px rgba(229, 124, 139, 0.48),
+      0 0 18px rgba(246, 190, 137, 0.28);
+  }
+}
+
+/* Seamless borderless icon controls matching Nightfall's hover glow */
+.theme-dawn-dusk .timer-button-minimal {
+  position: relative;
+  overflow: hidden;
+  color: var(--button-text);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.theme-dawn-dusk .timer-button-minimal svg,
+.theme-dawn-dusk .timer-button-minimal > i > svg {
+  stroke-width: 1.75;
+}
+
+.theme-dawn-dusk .timer-button-minimal::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(229, 124, 139, 0.14) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity var(--transition-duration) ease;
+}
+
+.theme-dawn-dusk .timer-button-minimal:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.theme-dawn-dusk .button--theme,
+.theme-dawn-dusk .button--settings,
+.theme-dawn-dusk .timer-button-minimal:not(:disabled) {
+  animation: afterglow-control-breathe 1350ms ease-in-out;
+}
+
+@keyframes afterglow-control-breathe {
+  0% {
+    opacity: 0.14;
+    transform: scale(0.86);
+  }
+  52% {
+    opacity: 1;
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 10px rgba(229, 124, 139, 0.55)) drop-shadow(0 0 22px rgba(246, 190, 137, 0.38));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: drop-shadow(0 0 0 transparent);
+  }
+}
+
+.theme-dawn-dusk .timer-button-minimal:hover:not(:disabled) {
+  box-shadow:
+    var(--button-hover-shadow),
+    0 0 20px rgba(229, 124, 139, 0.22);
+}
+
+.theme-dawn-dusk .timer-button-minimal:hover:not(:disabled)::before {
+  opacity: 1;
+}
+
+/* Bead glow follows the time of day of the ring tip */
+.theme-dawn-dusk .progress-dawn .dawn-dusk-hand::after {
+  box-shadow:
+    inset 0 0 0 1px rgba(241, 154, 114, 0.4),
+    0 3px 10px rgba(60, 40, 90, 0.3),
+    0 0 0 2.5px rgba(255, 255, 255, 0.72),
+    0 0 14px 2px rgba(241, 154, 114, 0.58);
+}
+
+.theme-dawn-dusk .progress-day .dawn-dusk-hand::after {
+  box-shadow:
+    inset 0 0 0 1px rgba(229, 124, 139, 0.38),
+    0 3px 10px rgba(60, 40, 90, 0.3),
+    0 0 0 2.5px rgba(255, 255, 255, 0.72),
+    0 0 14px 2px rgba(229, 124, 139, 0.54);
+}
+
+.theme-dawn-dusk .progress-dusk .dawn-dusk-hand::after {
+  box-shadow:
+    inset 0 0 0 1px rgba(165, 103, 173, 0.38),
+    0 3px 10px rgba(60, 40, 90, 0.32),
+    0 0 0 2.5px rgba(255, 255, 255, 0.72),
+    0 0 14px 2px rgba(165, 103, 173, 0.54);
+}
+
+.theme-dawn-dusk .progress-night .dawn-dusk-hand::after {
+  box-shadow:
+    inset 0 0 0 1px rgba(89, 88, 161, 0.4),
+    0 3px 10px rgba(60, 40, 90, 0.35),
+    0 0 0 2.5px rgba(255, 255, 255, 0.72),
+    0 0 14px 2px rgba(89, 88, 161, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-dawn-dusk::before,
+  .theme-dawn-dusk .timer-dot.current,
+  .theme-dawn-dusk .button--theme,
+  .theme-dawn-dusk .button--settings,
+  .theme-dawn-dusk .timer-button-minimal:not(:disabled) {
+    animation: none;
+  }
+
+  .theme-dawn-dusk .timer-button-minimal::before {
+    transition: none;
+  }
+
+  .dawn-dusk-hand[data-animation-state='running'] {
+    transition: none;
+  }
+}

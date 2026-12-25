@@ -1,0 +1,100 @@
+/* Nightfall DOM Renderer Components - Based on prototype design */
+.nightfall-outer-ring {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 8px solid #475569; /* slate-600 */
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+  background: conic-gradient(
+    /* Light side - dawn/day */
+    #e2e8f0 90deg,
+    #e2e8f0 126deg /* slate-200 */,
+    #cbd5e1 126deg,
+    #cbd5e1 162deg /* slate-300 */,
+    #94a3b8 162deg,
+    #94a3b8 198deg /* slate-400 */,
+    #64748b 198deg,
+    #64748b 234deg /* slate-500 */,
+    #475569 234deg,
+    #475569 270deg /* slate-600 */,
+    /* Dark side - dusk/night */
+    #334155 270deg,
+    #334155 306deg /* slate-700 */,
+    #1e293b 306deg,
+    #1e293b 342deg /* slate-800 */,
+    #0f172a 342deg,
+    #0f172a 360deg /* slate-900 */,
+    #0f172a 0deg,
+    #0f172a 18deg /* slate-900 */,
+    #1e293b 18deg,
+    #1e293b 54deg /* slate-800 */,
+    #334155 54deg,
+    #334155 90deg /* slate-700 */
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible; /* Ensure ticks are not clipped */
+}
+
+.nightfall-clock-face {
+  position: relative;
+  width: 95%;
+  height: 95%;
+  background: #0f172a; /* slate-900 */
+  border-radius: 50%;
+  border: 2px solid #475569; /* slate-600 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible; /* Ensure ticks are not clipped */
+}
+
+.nightfall-hand {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  width: 2px;
+  height: 45%;
+  background: #fb923c; /* orange-400 */
+  border-radius: 1px;
+  transform-origin: bottom center;
+  transform: translateX(-50%) rotate(var(--rotation, 0deg));
+  transition: transform 1000ms linear;
+  z-index: 10;
+}
+
+/* Animation state control */
+.nightfall-hand[data-animation-state='running'] {
+  transition: transform 1s linear;
+}
+
+.nightfall-hand[data-animation-state='paused'] {
+  transition: none;
+}
+
+.nightfall-center-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background: #ffffff; /* white */
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+}
+
+.nightfall-tick {
+  position: absolute;
+  background: rgba(226, 232, 240, 0.7); /* slate-200/70 */
+}
+
+.nightfall-tick.major {
+  background: rgba(226, 232, 240, 1); /* slate-200 */
+}
+
+.nightfall-tick.minor {
+  background: rgba(226, 232, 240, 0.7); /* slate-200/70 */
+}

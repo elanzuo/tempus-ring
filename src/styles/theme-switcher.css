@@ -1,0 +1,127 @@
+/* 主题切换器统一样式 - Theme Switcher Unified Styles */
+/* 基于新的统一主题系统，使用 BEM 命名规范 */
+
+/* ==============================================
+   主题切换按钮和设置按钮 - Theme & Settings Buttons
+   ============================================== */
+
+.button--theme,
+.button--settings {
+  /* 确保有足够的点击区域 - 44px 是推荐的最小触摸目标尺寸 */
+  min-width: var(--button-size); /* 44px */
+  min-height: var(--button-size); /* 44px */
+
+  /* 内边距确保图标居中且有足够空间 */
+  padding: 12px;
+
+  /* 使用主题色系 */
+  background: transparent;
+  color: var(--button-text);
+  border: none;
+  border-radius: var(--button-radius);
+
+  /* 视觉效果 */
+  box-shadow: none;
+
+  /* 过渡动画 */
+  transition: all var(--duration-normal) var(--ease-out);
+
+  /* 布局 */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  /* 初始变换状态 - 确保按钮从正确位置开始 */
+  transform: translateY(0);
+
+  /* 手势和交互 */
+  cursor: pointer;
+  user-select: none;
+
+  /* 无障碍访问 - 不设置 position，保持 HTML 中的定位 */
+}
+
+.button--theme {
+  contain: layout style;
+}
+
+.button--theme:hover {
+  will-change: transform;
+}
+
+.button--theme:disabled,
+.button--settings:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.button--theme:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--button-text) 15%, transparent);
+  box-shadow: none;
+}
+
+.button--theme:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--button-text) 10%, transparent);
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+.button--theme:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.button--settings:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--button-text) 15%, transparent);
+  box-shadow: none;
+}
+
+.button--settings:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--button-text) 10%, transparent);
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+.button--settings:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* 按钮图标样式 */
+.button--theme .button__icon,
+.button--settings .button__icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.button--theme .button__icon svg,
+.button--theme .button__icon i,
+.button--settings .button__icon svg,
+.button--settings .button__icon i {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+}
+
+.theme-switcher {
+  display: inline-block;
+  /* 不设置 position，保持 HTML 模板中的绝对定位 */
+}
+
+/* 减少动画偏好支持 */
+@media (prefers-reduced-motion: reduce) {
+  .button--theme,
+  .button--settings {
+    transition: none;
+  }
+
+  .button--theme:hover:not(:disabled) {
+    transform: none;
+  }
+}

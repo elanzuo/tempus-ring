@@ -1,0 +1,68 @@
+[
+  {"name":"clock accepts positive u32 seconds independently of the saved limit","steps":[
+    {"action":"configure","patch":{"workDuration":1,"sessionsUntilLongBreak":1},"expect":{"duration":1,"cycle":{"target":1,"completed":0}}},
+    {"action":"configure","patch":{"workDuration":7201,"sessionsUntilLongBreak":10},"expect":{"duration":7201,"cycle":{"target":10,"completed":0}}},
+    {"action":"configure","patch":{"workDuration":4294967295},"expect":{"duration":4294967295}},
+    {"action":"configure","patch":{"workDuration":10,"sessionsUntilLongBreak":11},"error":true,"expect":{"duration":4294967295}},
+    {"action":"configure","patch":{"sessionsUntilLongBreak":0},"error":true}
+  ]},
+  {"name":"pause just before expiry","steps":[
+    {"action":"start"},
+    {"ms":3999,"action":"pause","expect":{"status":"paused","remainingTime":1}},
+    {"ms":5000,"action":"resume"},
+    {"ms":1,"action":"read","finished":"work","expect":{"phase":"short_break","remainingTime":2}}
+  ]},
+  {"name":"reset at expiry cannot skip rest","steps":[
+    {"action":"start"},
+    {"ms":4000,"action":"reset","outcome":"stale","finished":"work","expect":{"status":"waiting","phase":"short_break","totalCompleted":1}},
+    {"action":"reset","outcome":"unchanged","expect":{"phase":"short_break"}}
+  ]},
+  {"name":"late pause cannot freeze automatic rest","steps":[
+    {"action":"configure","patch":{"autoStartBreaks":true}},
+    {"action":"start"},
+    {"ms":4001,"action":"pause","finished":"work","outcome":"stale","expect":{"phase":"short_break","status":"running","remainingTime":2}},
+    {"action":"read","expect":{"totalCompleted":1}}
+  ]},
+  {"name":"long delay settles only one period","steps":[
+    {"action":"configure","patch":{"autoStartBreaks":true,"autoStartPomodoros":true}},
+    {"action":"start"},
+    {"ms":60000,"action":"reset","outcome":"stale","finished":"work","expect":{"phase":"short_break","status":"running","remainingTime":2}},
+    {"ms":2000,"action":"pause","outcome":"stale","finished":"short_break","expect":{"phase":"work","status":"running","remainingTime":4}}
+  ]},
+  {"name":"old auto-start policy locks the new duration","steps":[
+    {"action":"configure","patch":{"autoStartBreaks":true}},
+    {"action":"start"},
+    {"ms":4001,"action":"configure","patch":{"autoStartBreaks":false,"shortBreakDuration":9},"finished":"work","expect":{"phase":"short_break","status":"running","duration":2}}
+  ]},
+  {"name":"new duration updates waiting rest only","steps":[
+    {"action":"start"},
+    {"ms":4000,"action":"configure","patch":{"autoStartBreaks":true,"shortBreakDuration":9},"finished":"work","expect":{"phase":"short_break","status":"waiting","duration":9}},
+    {"action":"start","target":[1,0],"outcome":"stale","expect":{"status":"waiting"}}
+  ]},
+  {"name":"invalid config cannot erase completion","steps":[
+    {"action":"start"},
+    {"ms":4000,"action":"configure","patch":{"shortBreakDuration":0},"error":true,"finished":"work","expect":{"phase":"short_break","duration":2}},
+    {"action":"read","expect":{"totalCompleted":1}}
+  ]},
+  {"name":"ticks and preferences preserve control, pause and resume invalidate it","steps":[
+    {"action":"pause","outcome":"unchanged"},
+    {"action":"start"},
+    {"action":"start","outcome":"unchanged"},
+    {"ms":1000,"action":"read"},
+    {"action":"configure","patch":{"workDuration":10}},
+    {"action":"pause","target":[1,1],"expect":{"remainingTime":3}},
+    {"action":"pause","outcome":"unchanged"},
+    {"action":"start","outcome":"unchanged"},
+    {"action":"resume"},
+    {"action":"pause","target":[1,1],"outcome":"stale","expect":{"status":"running"}},
+    {"action":"reset","control":[2,4]},
+    {"action":"start"},
+    {"action":"reset","target":[1,5],"outcome":"stale","expect":{"status":"running","duration":10}}
+  ]},
+  {"name":"late reset cannot discard long break or the next cycle","steps":[
+    {"action":"configure","patch":{"sessionsUntilLongBreak":1,"autoStartBreaks":true}},
+    {"action":"start"},
+    {"ms":4001,"action":"reset","outcome":"stale","finished":"work","control":[2,2],"expect":{"phase":"long_break","status":"running"}},
+    {"ms":8000,"action":"reset","outcome":"stale","finished":"long_break","control":[3,3],"expect":{"phase":"work","cycle":{"target":1,"completed":0},"totalCompleted":1}}
+  ]}
+]

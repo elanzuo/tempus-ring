@@ -1,0 +1,138 @@
+@import 'tailwindcss';
+@import './main.css';
+
+/* Global Application Styles - Tempus Ring */
+/* Application-specific styles that extend the modular system */
+
+/* Body styling with theme support */
+body {
+  background: var(--body-background, var(--background-color));
+  color: var(--text-primary);
+  transition:
+    background var(--duration-normal),
+    color var(--duration-normal);
+}
+
+/* Theme-aware utility classes for compatibility */
+.bg-background {
+  background-color: var(--background-color);
+}
+.text-foreground {
+  color: var(--text-primary);
+}
+.text-muted-foreground {
+  color: var(--text-muted);
+}
+.bg-primary {
+  background-color: var(--primary-color);
+}
+.text-primary {
+  color: var(--primary-color);
+}
+.text-secondary {
+  color: var(--text-secondary);
+}
+.text-accent {
+  color: var(--accent-color);
+}
+.text-destructive {
+  color: var(--error-color);
+}
+.text-success {
+  color: var(--success-color);
+}
+.text-warning {
+  color: var(--warning-color);
+}
+.text-error {
+  color: var(--error-color);
+}
+.border {
+  border-color: var(--border-color);
+}
+
+/* Application container */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-left: var(--spacing-md);
+  padding-right: var(--spacing-md);
+}
+
+/* Card component for compatibility */
+.card {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  background-color: var(--surface-color);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--duration-normal);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* Spacing utilities */
+.space-y-2 > * + * {
+  margin-top: var(--spacing-sm);
+}
+.space-y-4 > * + * {
+  margin-top: var(--spacing-md);
+}
+.space-y-6 > * + * {
+  margin-top: var(--spacing-lg);
+}
+.space-x-2 > * + * {
+  margin-left: var(--spacing-sm);
+}
+.space-x-4 > * + * {
+  margin-left: var(--spacing-md);
+}
+
+/* Grid utilities */
+.grid {
+  display: grid;
+}
+.grid-cols-1 {
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+.grid-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.grid-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.gap-2 {
+  gap: var(--spacing-sm);
+}
+.gap-4 {
+  gap: var(--spacing-md);
+}
+.gap-6 {
+  gap: var(--spacing-lg);
+}
+.gap-8 {
+  gap: var(--spacing-xl);
+}
+
+/* Print styles - moved to end to ensure proper cascade order */
+@media print {
+  html:root,
+  html:root body,
+  .space-y-2 > * + *,
+  .space-y-4 > * + *,
+  .space-y-6 > * + *,
+  .space-x-2 > * + *,
+  .space-x-4 > * + * {
+    background: white;
+    color: black;
+    box-shadow: none;
+  }
+
+  #settings-panel,
+  #settings-button,
+  #theme-switcher {
+    display: none;
+  }
+}

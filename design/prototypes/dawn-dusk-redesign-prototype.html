@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE, throwaway. Question: what should the Dawn & Dusk (晨昏) theme look like?
+  Three structurally different variants, switchable via ?variant=A|B|C, ← / → keys, or the bottom bar.
+  Every variant is driven by a single CSS variable --p (0..1), same as the real renderer's --progress.
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>PROTOTYPE · 晨昏主题重设计</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #dcdce2; font-family: -apple-system, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  }
+
+  /* ---------- Fake 350px desktop window ---------- */
+  .win {
+    --deg: calc(var(--p) * 360deg);
+    position: relative; width: 350px; height: 500px; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 30px 60px -20px rgba(20, 20, 40, 0.45), 0 0 0 0.5px rgba(0, 0, 0, 0.25);
+    display: flex; flex-direction: column; align-items: center; isolation: isolate;
+  }
+  .titlebar { width: 100%; height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 12px; position: relative; z-index: 2; }
+  .titlebar i { width: 12px; height: 12px; border-radius: 50%; background: rgba(0, 0, 0, 0.12); }
+  .titlebar span { flex: 1; text-align: center; margin-right: 52px; font-size: 13px; font-weight: 600; opacity: 0.45; }
+  .topbar { width: 100%; display: flex; justify-content: space-between; padding: 8px 18px 0; position: relative; z-index: 2; }
+  .icon { width: 20px; height: 20px; opacity: 0.7; }
+  .stage { width: 260px; height: 260px; margin-top: 6px; position: relative; z-index: 1; }
+  .digits {
+    margin-top: 22px; font-size: 52px; font-weight: 250; letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums; font-family: 'SF Pro Display', -apple-system, 'Inter', sans-serif;
+    position: relative; z-index: 2;
+  }
+  .phase { font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; opacity: 0.55; margin-top: 2px; position: relative; z-index: 2; }
+  .dots { display: flex; gap: 8px; margin-top: 14px; position: relative; z-index: 2; }
+  .dots b { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.2; }
+  .dots b.on { opacity: 1; width: 18px; border-radius: 3px; background: var(--accent); }
+  .controls { display: flex; gap: 28px; margin-top: auto; margin-bottom: 30px; position: relative; z-index: 2; }
+  .controls .icon { width: 24px; height: 24px; }
+
+  /* Shared marker geometry (same formula as the real .dial-tick) */
+  .mark { position: absolute; width: 4px; height: 4px; border-radius: 50%;
+    left: calc(50% + (50% - 16px) * var(--x)); top: calc(50% + (50% - 16px) * var(--y)); transform: translate(-50%, -50%); }
+  .mark.q { width: 2px; height: 10px; border-radius: 1px; transform: translate(-50%, -50%) rotate(var(--a)); }
+
+  /* =========================================================
+     A · 晨昏线 Terminator — elapsed time literally becomes night
+     ========================================================= */
+  .va-win { background: linear-gradient(180deg, #fbf6ef 0%, #f4ece6 60%, #ebe4ec 100%); color: #2b2745; --accent: #e8875a; }
+  .va { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; isolation: isolate;
+    box-shadow: 0 26px 50px -22px rgba(70, 50, 100, 0.55), 0 6px 14px -6px rgba(70, 50, 100, 0.2); }
+  .va-day { position: absolute; inset: 0;
+    background: radial-gradient(120% 95% at 50% 8%, #fffbf4 0%, #fdeedd 42%, #f8d6bf 78%, #f2c3ad 100%); }
+  .va-day .mark { background: rgba(120, 70, 60, 0.28); }
+  .va-day .mark.q { background: rgba(120, 70, 60, 0.45); }
+  .va-night { position: absolute; inset: 0;
+    background:
+      radial-gradient(1px 1px at 30% 22%, #fff 99%, transparent), radial-gradient(1px 1px at 68% 30%, #fff 99%, transparent),
+      radial-gradient(1.5px 1.5px at 40% 70%, #fff 99%, transparent), radial-gradient(1px 1px at 76% 64%, #fff 99%, transparent),
+      radial-gradient(1px 1px at 22% 52%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 58% 84%, #fff 99%, transparent),
+      radial-gradient(1px 1px at 84% 44%, #fff 99%, transparent), radial-gradient(1px 1px at 50% 16%, #fff 99%, transparent),
+      radial-gradient(1px 1px at 16% 34%, rgba(255,255,255,.6) 99%, transparent), radial-gradient(1px 1px at 62% 52%, rgba(255,255,255,.6) 99%, transparent),
+      radial-gradient(110% 110% at 50% 50%, #3d3a78 0%, #282a5a 60%, #1d1e44 100%);
+    -webkit-mask: conic-gradient(#000 0 var(--deg), transparent 0); mask: conic-gradient(#000 0 var(--deg), transparent 0); }
+  .va-night .mark { background: rgba(255, 255, 255, 0.35); }
+  .va-night .mark.q { background: rgba(255, 255, 255, 0.6); }
+  /* Twilight band trailing the terminator on the night side */
+  .va-dusk { position: absolute; inset: 0; mix-blend-mode: screen;
+    background: conic-gradient(from calc(var(--deg) - 46deg), transparent 0deg, rgba(150, 80, 150, 0.35) 26deg, rgba(240, 130, 100, 0.85) 44deg, rgba(255, 190, 130, 0.95) 46deg, transparent 46deg);
+    -webkit-mask: conic-gradient(#000 0 var(--deg), transparent 0); mask: conic-gradient(#000 0 var(--deg), transparent 0); }
+  /* Warm dawn glow leading the terminator on the day side */
+  .va-dawn { position: absolute; inset: 0;
+    background: conic-gradient(from var(--deg), rgba(255, 170, 120, 0.55) 0deg, rgba(255, 200, 160, 0) 22deg, transparent 360deg); }
+  .va-hand { position: absolute; left: 50%; bottom: 50%; width: 1.5px; height: 50%; transform-origin: bottom center;
+    transform: translateX(-50%) rotate(var(--deg)); background: linear-gradient(to top, rgba(255,255,255,0) 10%, rgba(255,255,255,0.9)); }
+  .va-hand::after { content: ''; position: absolute; top: 9px; left: 50%; width: 14px; height: 14px; border-radius: 50%; transform: translateX(-50%);
+    background: radial-gradient(circle at 40% 38%, #fffaf0 0%, #ffd49a 45%, #f39255 100%);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 0 18px 5px rgba(255, 170, 100, 0.6); }
+  .va-pivot { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 50%; transform: translate(-50%, -50%);
+    background: #fff; box-shadow: 0 1px 4px rgba(40, 30, 70, 0.4); }
+  .va-gloss { position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), inset 0 -10px 24px rgba(40, 30, 80, 0.12); }
+
+  /* =========================================================
+     B · 地平线 Horizon — the sun rises at the start and sets at the end
+     ========================================================= */
+  .vb-win { color: #2a2a48; --accent: #ef8f62;
+    background: linear-gradient(180deg, #f6f1ec 0%, #efe9ee 100%); }
+  .vb { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; isolation: isolate;
+    box-shadow: 0 0 0 5px #fffdf9, 0 0 0 6px rgba(60, 50, 90, 0.08), 0 28px 50px -20px rgba(60, 45, 100, 0.5); }
+  .vb-sky { position: absolute; inset: 0 0 42% 0; background: linear-gradient(180deg, #a9c8e6 0%, #dbe8f0 60%, #fbf1e2 100%); }
+  .vb-sky .s { position: absolute; inset: 0; }
+  .vb-sky .dawn { background: linear-gradient(180deg, #7376ad 0%, #d99aac 55%, #fcd2a2 100%); opacity: clamp(0, 1 - var(--p) * 3.2, 1); }
+  .vb-sky .dusk { background: linear-gradient(180deg, #2f2f66 0%, #a5608c 55%, #f4995f 100%); opacity: clamp(0, var(--p) * 3.2 - 2.2, 1); }
+  .vb-arc { position: absolute; left: 50%; top: 58%; width: 208px; height: 208px; transform: translate(-50%, -50%); border-radius: 50%;
+    border: 1px dashed rgba(255, 255, 255, 0.65); }
+  .vb-orbit { position: absolute; left: 50%; top: 58%; width: 0; height: 104px; transform-origin: 0 0;
+    transform: rotate(calc(var(--p) * 180deg - 90deg)) translateY(-100%); }
+  .vb-orbit { transform-origin: bottom center; top: calc(58% - 104px); transform: rotate(calc(var(--p) * 180deg - 90deg)); }
+  .vb-sun { position: absolute; top: -11px; left: -11px; width: 22px; height: 22px; border-radius: 50%;
+    background: radial-gradient(circle at 42% 40%, #fffbee 0%, #ffd897 50%, #f5935a 100%);
+    box-shadow: 0 0 0 4px rgba(255, 230, 190, 0.35), 0 0 30px 10px rgba(255, 180, 110, 0.55); }
+  .vb-water { position: absolute; inset: 58% 0 0 0; z-index: 2;
+    background:
+      repeating-linear-gradient(180deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 7px),
+      linear-gradient(180deg, #4a4a80 0%, #2c2c58 55%, #222248 100%); }
+  .vb-water::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 1px; background: rgba(255, 230, 200, 0.7); }
+  .vb-glint { position: absolute; top: 4px; left: 50%; width: 26px; height: 64px; margin-left: -13px;
+    transform: translateX(calc(sin(var(--p) * 180deg - 90deg) * 104px));
+    opacity: calc(0.25 + cos(var(--p) * 180deg - 90deg) * 0.6);
+    background: repeating-linear-gradient(180deg, rgba(255, 200, 140, 0.85) 0 2px, transparent 2px 6px);
+    -webkit-mask: linear-gradient(180deg, #000, transparent); mask: linear-gradient(180deg, #000, transparent); }
+  .vb-ticks .mark { background: rgba(255, 255, 255, 0.7); }
+
+  /* =========================================================
+     C · 霞光环 Afterglow ring — a thin ring whose tip colour is the time of day
+     ========================================================= */
+  .vc-win { color: #2c2946; --accent: #d9788f;
+    background: linear-gradient(180deg, #fdf8f3 0%, #f3edf3 100%); }
+  .vc-win::before { content: ''; position: absolute; inset: 0; z-index: 0; opacity: calc(var(--p) * 0.85);
+    background: radial-gradient(120% 70% at 50% 110%, rgba(150, 110, 190, 0.35), transparent 70%),
+                radial-gradient(120% 60% at 50% -10%, rgba(250, 170, 130, 0.25), transparent 70%); }
+  .vc { position: absolute; inset: 0; }
+  .vc-ring { position: absolute; inset: 0; border-radius: 50%;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px)); }
+  .vc-track { background: rgba(110, 90, 140, 0.12); }
+  .vc-fill { background: conic-gradient(#fbd3a4 0deg, #f5a576 70deg, #e7808a 160deg, #a96aa6 250deg, #5b5a9e 320deg, #3a3e7c 360deg); }
+  .vc-fillmask { position: absolute; inset: 0; border-radius: 50%;
+    -webkit-mask: conic-gradient(#000 0 var(--deg), transparent 0); mask: conic-gradient(#000 0 var(--deg), transparent 0); }
+  .vc-start { position: absolute; left: 50%; top: 0; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #fbd3a4; }
+  .vc-cap { position: absolute; left: 50%; bottom: 50%; width: 0; height: 50%; transform-origin: bottom center; transform: rotate(var(--deg)); }
+  .vc-cap::after { content: ''; position: absolute; top: -2px; left: -7px; width: 14px; height: 14px; border-radius: 50%;
+    background: #fff; box-shadow: 0 2px 8px rgba(60, 40, 90, 0.35), 0 0 0 3px rgba(255, 255, 255, 0.5); }
+  .vc-inner { position: absolute; inset: 26px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 30%, rgba(255,255,255,0.95), rgba(255,255,255,0.55));
+    box-shadow: 0 18px 40px -18px rgba(70, 50, 110, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.9); }
+  .vc-inner .mark { background: rgba(60, 50, 90, 0.18); left: calc(50% + (50% - 12px) * var(--x)); top: calc(50% + (50% - 12px) * var(--y)); }
+  .vc-inner .mark.q { background: rgba(60, 50, 90, 0.35); }
+  .vc-sun { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(circle, #ffe2bd 0%, rgba(255, 200, 160, 0) 70%); opacity: calc(1 - var(--p)); }
+  .vc-moon { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(circle, rgba(150, 140, 210, 0.55) 0%, rgba(150, 140, 210, 0) 70%); opacity: var(--p); }
+
+  /* ---------- Prototype chrome (not part of the design) ---------- */
+  .proto { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; align-items: center;
+    background: #111; color: #fff; padding: 8px 14px; border-radius: 999px; font: 12px/1 ui-monospace, monospace; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+  .proto button { background: #333; color: #fff; border: 0; border-radius: 999px; padding: 5px 10px; cursor: pointer; font: inherit; }
+  .proto input { width: 160px; }
+  .proto .label { min-width: 120px; text-align: center; }
+</style>
+</head>
+<body>
+  <div class="win" id="win">
+    <div class="titlebar"><i></i><i></i><i></i><span>Tempus Ring</span></div>
+    <div class="topbar">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H16a6 6 0 0 0 6-6c0-4.4-4.5-8.4-10-8.4z"/></svg>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </div>
+    <div class="stage" id="stage"></div>
+    <div class="digits" id="digits">25:00</div>
+    <div class="phase">专注 · Focus</div>
+    <div class="dots"><b class="on"></b><b></b><b></b><b></b></div>
+    <div class="controls">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+    </div>
+  </div>
+
+  <div class="proto">
+    <button id="prev">←</button><span class="label" id="label"></span><button id="next">→</button>
+    <input id="slider" type="range" min="0" max="1" step="0.001" value="0.03" />
+    <button id="play">▶ 演示</button>
+  </div>
+
+<script>
+  const VARIANTS = {
+    A: { name: '晨昏线', build: buildA },
+    B: { name: '地平线', build: buildB },
+    C: { name: '霞光环', build: buildC },
+  };
+  const keys = Object.keys(VARIANTS);
+  const win = document.getElementById('win');
+  const stage = document.getElementById('stage');
+  const params = new URLSearchParams(location.search);
+  let current = keys.includes(params.get('variant')) ? params.get('variant') : 'A';
+  let p = Number(params.get('p') ?? 0.03);
+
+  function marks(count, quarterEvery) {
+    let html = '';
+    for (let i = 0; i < count; i++) {
+      const a = (i * 360) / count;
+      const r = ((a - 90) * Math.PI) / 180;
+      const q = i % quarterEvery === 0 ? ' q' : '';
+      html += `<i class="mark${q}" style="--a:${a}deg;--x:${Math.cos(r)};--y:${Math.sin(r)}"></i>`;
+    }
+    return html;
+  }
+  function buildA() {
+    return `<div class="va">
+      <div class="va-day">${marks(12, 3)}</div>
+      <div class="va-dawn"></div>
+      <div class="va-night">${marks(12, 3)}</div>
+      <div class="va-dusk"></div>
+      <div class="va-hand"></div><div class="va-pivot"></div><div class="va-gloss"></div></div>`;
+  }
+  function buildB() {
+    return `<div class="vb">
+      <div class="vb-sky"><div class="s dawn"></div><div class="s dusk"></div><div class="vb-arc"></div></div>
+      <div class="vb-orbit"><div class="vb-sun"></div></div>
+      <div class="vb-water"><div class="vb-glint"></div></div></div>`;
+  }
+  function buildC() {
+    return `<div class="vc">
+      <div class="vc-ring vc-track"></div>
+      <div class="vc-fillmask"><div class="vc-ring vc-fill"></div></div>
+      <div class="vc-start"></div>
+      <div class="vc-inner">${marks(12, 3)}<div class="vc-sun"></div><div class="vc-moon"></div></div>
+      <div class="vc-cap"></div></div>`;
+  }
+
+  function render() {
+    win.className = `win v${current.toLowerCase()}-win`;
+    stage.innerHTML = VARIANTS[current].build();
+    document.getElementById('label').textContent = `${current} · ${VARIANTS[current].name}`;
+    update();
+  }
+  function update() {
+    win.style.setProperty('--p', String(p));
+    document.getElementById('slider').value = String(p);
+    const left = Math.round(25 * 60 * (1 - p));
+    document.getElementById('digits').textContent =
+      `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+  }
+  function go(step) {
+    current = keys[(keys.indexOf(current) + step + keys.length) % keys.length];
+    const url = new URL(location.href);
+    url.searchParams.set('variant', current);
+    history.replaceState(null, '', url);
+    render();
+  }
+  document.getElementById('prev').onclick = () => go(-1);
+  document.getElementById('next').onclick = () => go(1);
+  document.getElementById('slider').oninput = (e) => { p = Number(e.target.value); update(); };
+  let timer;
+  document.getElementById('play').onclick = (e) => {
+    if (timer) { clearInterval(timer); timer = undefined; e.target.textContent = '▶ 演示'; return; }
+    e.target.textContent = '❚❚ 暂停';
+    timer = setInterval(() => { p = p >= 1 ? 0 : Math.min(1, p + 0.0025); update(); }, 30);
+  };
+  addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea, [contenteditable]')) return;
+    if (e.key === 'ArrowLeft') go(-1);
+    if (e.key === 'ArrowRight') go(1);
+  });
+  render();
+</script>
+</body>
+</html>

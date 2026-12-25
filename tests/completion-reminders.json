@@ -1,0 +1,60 @@
+[
+  {
+    "case": "both enabled",
+    "notification": true,
+    "sound": true,
+    "delay": 0,
+    "expected": [true, true]
+  },
+  {
+    "case": "sound only",
+    "notification": false,
+    "sound": true,
+    "delay": 0,
+    "expected": [false, true]
+  },
+  {
+    "case": "notification only",
+    "notification": true,
+    "sound": false,
+    "delay": 0,
+    "expected": [true, false]
+  },
+  {
+    "case": "muted",
+    "notification": false,
+    "sound": false,
+    "delay": 0,
+    "expected": [false, false]
+  },
+  {
+    "case": "permission denied",
+    "notification": true,
+    "sound": true,
+    "denied": true,
+    "delay": 0,
+    "expected": [false, true]
+  },
+  {
+    "case": "still fresh",
+    "notification": true,
+    "sound": true,
+    "delay": 29999,
+    "expected": [true, true]
+  },
+  {
+    "case": "expired",
+    "notification": true,
+    "sound": true,
+    "delay": 30000,
+    "expected": [false, false]
+  },
+  {
+    "case": "superseded",
+    "notification": true,
+    "sound": true,
+    "newer": true,
+    "delay": 10,
+    "expected": [false, false]
+  }
+]
