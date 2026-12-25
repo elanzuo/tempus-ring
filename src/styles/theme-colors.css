@@ -202,6 +202,7 @@
 
 .theme-nightfall {
   color-scheme: dark;
+  --success-color: #22c55e;
 
   /* Core palette */
   --primary-color: #6366f1;
@@ -289,6 +290,13 @@
   /* Typography */
   --font-family: var(--font-family-primary);
   --font-mono: var(--font-family-mono);
+}
+
+@media (prefers-contrast: more) {
+  .theme-nightfall {
+    --text-primary: #ffffff;
+    --border-color: #64748b;
+  }
 }
 
 /* ==============================================

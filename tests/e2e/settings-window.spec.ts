@@ -15,6 +15,15 @@ test('dedicated settings loads its own layout without mounting the timer', async
   await page.goto('/?window=settings&theme=nightfall');
   await expect(page.locator('.settings-window-shell')).toBeVisible();
   await expect(page.locator('.settings-form')).toHaveCSS('background-color', 'rgb(22, 32, 50)');
+  await expect(page.locator('.settings-footer')).toHaveCSS('border-top-color', 'rgb(43, 57, 80)');
+  for (const [token, value] of Object.entries({
+    '--surface-color': '#162032',
+    '--border-color': '#2b3950',
+    '--text-primary': '#f8fafc',
+    '--accent-color': '#a855f7',
+  })) {
+    await expect(page.locator('html')).toHaveCSS(token, value);
+  }
   expect(dialStyles).toEqual([]);
   await expect(page.locator('.settings-header')).toBeHidden();
   await expect(page.locator('#timer-display')).toHaveCount(0);

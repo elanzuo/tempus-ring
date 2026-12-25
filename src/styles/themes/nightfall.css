@@ -2,41 +2,6 @@
 /* Based on Nightfall.html prototype design */
 
 .theme-nightfall {
-  /* Primary color palette - dark night sky tones */
-  --primary-color: #e2e8f0; /* slate-200 */
-  --secondary-color: #94a3b8; /* slate-400 */
-  --accent-color: #fb923c; /* orange-400 - warm star color */
-  --background-color: #0f172a; /* slate-900 */
-
-  /* Text colors - light on dark */
-  --text-primary: #ffffff; /* white */
-  --text-secondary: #e2e8f0; /* slate-200 */
-  --text-muted: #94a3b8; /* slate-400 */
-
-  /* Interface colors - dark theme */
-  --surface-color: #1e293b; /* slate-800 */
-  --border-color: #475569; /* slate-600 */
-  --shadow-color: rgba(0, 0, 0, 0.4);
-  --button-bg: #334155; /* slate-700 */
-  --button-hover: #475569; /* slate-600 */
-  --button-text: #e2e8f0; /* slate-200 */
-
-  /* Button color variants */
-  --button-pause-bg: #422006; /* amber-900 */
-  --button-pause-hover: #451a03; /* amber-950 */
-  --button-pause-text: #fbbf24; /* amber-400 */
-  --button-resume-bg: #1e3a8a; /* blue-800 */
-  --button-resume-hover: #1e40af; /* blue-700 */
-  --button-resume-text: #93c5fd; /* blue-300 */
-  --button-reset-bg: #7f1d1d; /* red-900 */
-  --button-reset-hover: #991b1b; /* red-800 */
-  --button-reset-text: #fca5a5; /* red-300 */
-
-  /* Status colors - muted for dark theme */
-  --success-color: #22c55e; /* green-500 */
-  --warning-color: #f59e0b; /* amber-500 */
-  --error-color: #ef4444; /* red-500 */
-
   /* Sizing and layout */
   --timer-size: 240px;
   --timer-size-large: 280px;
@@ -50,8 +15,6 @@
   --center-dot-size: 12px;
 
   /* Typography - clean and readable in dark */
-  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'Roboto Mono', 'SF Mono', 'Monaco', monospace;
   --time-font-size: 2.25rem;
   --time-font-size-large: 2.6rem;
   --time-font-size-xl: 3rem;
@@ -66,9 +29,6 @@
   /* Button styling - dark theme */
   --button-padding: 12px 20px;
   --button-radius: 12px;
-  --button-border: 1px solid var(--border-color);
-  --button-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-  --button-hover-shadow: 0 8px 12px rgba(0, 0, 0, 0.4);
   --button-hover-translate: -2px;
 
   /* Night sky gradient - complex conic gradient for day/night cycle */
@@ -100,7 +60,6 @@
   );
 
   --clock-gradient: var(--night-sky-gradient);
-  --body-background: #000000; /* pure black */
 
   /* Tick mark colors with transparency */
   --tick-color: rgba(226, 232, 240, 0.7); /* slate-200/70 */
@@ -448,10 +407,8 @@
 }
 
 /* High contrast mode adjustments */
-@media (prefers-contrast: high) {
+@media (prefers-contrast: more) {
   .theme-nightfall {
-    --text-primary: #ffffff;
-    --border-color: #64748b; /* slate-500 */
     --glow-color: rgba(251, 146, 60, 0.8);
   }
 

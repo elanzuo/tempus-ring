@@ -152,6 +152,15 @@ test('Nightfall preview themes the settings panel cleanly with readable labels a
   const label = page.locator('label[for=theme-select]');
   const permission = page.locator('.permission-status-text');
   await expect(form).toHaveCSS('background-color', 'rgb(22, 32, 50)');
+  await expect(page.locator('.settings-footer')).toHaveCSS('border-top-color', 'rgb(43, 57, 80)');
+  for (const [token, value] of Object.entries({
+    '--surface-color': '#162032',
+    '--border-color': '#2b3950',
+    '--text-primary': '#f8fafc',
+    '--accent-color': '#a855f7',
+  })) {
+    await expect(page.locator('html')).toHaveCSS(token, value);
+  }
   await expect(label).toHaveCSS('color', 'rgb(248, 250, 252)');
   await expect(label).toHaveCSS('text-shadow', 'none');
   await expect(permission).toHaveCSS('color', 'rgb(248, 250, 252)');
