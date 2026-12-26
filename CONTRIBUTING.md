@@ -35,6 +35,15 @@ flowchart TD
 3. **检查 CI**。核对 PR 最新提交的[四项 CI 任务](.github/workflows/build.yml)，覆盖 macOS Apple Silicon、macOS Intel、Linux x86_64 和 Windows x86_64。若检查失败或审查后需要修改，请推送到原功能分支，等待同一 PR 重新完成检查。
 4. **确认合并**。四项 CI 全部通过、审查意见处理完毕并获得维护者明确确认后，方可合并 PR。合并后同步本地 `main`。
 
+## 构建与发布
+
+在 GitHub Actions 的 **Build and Release** 中选择分支并手动运行，可验证四个平台的完整构建。手动运行只上传安装包，不创建标签或 Release。
+
+- macOS 的 Apple Silicon 和 Intel 版各生成一个 DMG。工作流使用临时签名（ad hoc），挂载镜像后校验应用签名和架构。此流程未使用 Developer ID，也未经过 Apple 公证。
+- Windows 生成 NSIS 安装程序和 MSI，Linux 生成 AppImage、DEB 和 RPM。工作流只收集当前版本的安装包，缺少任一文件都会失败。
+
+只有推送 `v*` 标签且全部构建成功后，工作流才会创建预发布草稿。维护者核对版本、七个附件和发布说明后，再手动发布。
+
 ## 许可
 
 请确保有权提交相关内容。除非明确另有说明，提交到本项目的原创代码按 Apache License 2.0 授权。引入第三方内容时请附来源和许可。
