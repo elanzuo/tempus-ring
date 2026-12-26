@@ -5,7 +5,7 @@ mod tray;
 use commands::{
     clear_statistics, close_settings_window, commit_statistics, control_timer, get_storage_size,
     get_timer_state, load_preferences, load_statistics, open_settings_window, reminder_unavailable,
-    save_preferences, save_statistic, set_tray_language, test_notification,
+    save_preferences, set_tray_language, test_notification,
 };
 use services::{native_reminders, StorageService, TimerManager};
 use tauri::{Emitter, Manager, WindowEvent};
@@ -60,7 +60,6 @@ pub fn run() {
             get_timer_state,
             save_preferences,
             load_preferences,
-            save_statistic,
             load_statistics,
             clear_statistics,
             commit_statistics,

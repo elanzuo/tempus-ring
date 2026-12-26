@@ -1,3 +1,4 @@
+use super::locale;
 use super::timer_state::{TimerConfig, MAX_SESSIONS};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -12,7 +13,6 @@ pub use statistics::{SessionData, TimerStatistic};
 
 const MAX_SAVED_SECONDS: u32 = 7200;
 pub(crate) const THEMES: &[&str] = &["cloudlight", "dawn-dusk", "nightfall"];
-const LANGUAGES: &[&str] = &["en", "zh-CN", "zh-TW", "ja"];
 
 #[derive(Error, Debug)]
 pub enum StorageError {
@@ -67,7 +67,7 @@ impl Default for UserPreferences {
     fn default() -> Self {
         Self {
             theme: "cloudlight".to_string(),
-            language: "en".to_string(),
+            language: locale::DEFAULT_LANGUAGE.to_owned(),
             work_duration: 1500,
             short_break_duration: 300,
             long_break_duration: 900,
@@ -149,7 +149,7 @@ impl StorageService {
         if !THEMES.contains(&preferences.theme.as_str()) {
             return Err(StorageError::InvalidPreference("theme"));
         }
-        if !LANGUAGES.contains(&preferences.language.as_str()) {
+        if !locale::supported(&preferences.language) {
             return Err(StorageError::InvalidPreference("language"));
         }
         TimerConfig::from(preferences)
@@ -182,30 +182,9 @@ impl StorageService {
 
     pub fn load_preferences(&self) -> Result<UserPreferences, StorageError> {
         let fields = self.preference_fields()?;
-        let mut prefs = UserPreferences::normalize(&fields);
-        if !fields
-            .get("language")
-            .and_then(|v| v.as_str())
-            .is_some_and(|v| LANGUAGES.contains(&v))
-        {
-            let locale = sys_locale::get_locale()
-                .unwrap_or_default()
-                .to_lowercase()
-                .replace('_', "-");
-            prefs.language = match locale.split('-').next() {
-                Some("zh")
-                    if matches!(locale.split('-').nth(1), Some("hant" | "hk" | "mo" | "tw")) =>
-                {
-                    "zh-TW"
-                }
-                Some("zh") => "zh-CN",
-                Some("ja") => "ja",
-                _ => "en",
-            }
-            .into();
-        }
-        Ok(prefs)
+        Ok(UserPreferences::normalize(&fields, locale::detect))
     }
+
     pub fn startup_preferences(&self) -> UserPreferences {
         self.load_preferences().unwrap_or_else(|err| {
             eprintln!("Settings unreadable, muting reminders: {err}");
@@ -293,7 +272,10 @@ impl UserPreferences {
     }
 
     // The clock starts before the webview. Repair fields independently here too.
-    fn normalize(fields: &serde_json::Map<String, serde_json::Value>) -> Self {
+    fn normalize(
+        fields: &serde_json::Map<String, serde_json::Value>,
+        fallback: impl FnOnce() -> &'static str,
+    ) -> Self {
         let mut prefs = Self::default();
         let get = |camel: &str, snake: &str| fields.get(camel).or_else(|| fields.get(snake));
         let integer = |camel: &str, snake: &str, max: u32, fallback: u32| {
@@ -314,13 +296,12 @@ impl UserPreferences {
         {
             prefs.theme = theme.to_owned();
         }
-        if let Some(language) = fields
+        prefs.language = fields
             .get("language")
             .and_then(|v| v.as_str())
-            .filter(|v| LANGUAGES.contains(v))
-        {
-            prefs.language = language.to_owned();
-        }
+            .filter(|language| locale::supported(language))
+            .unwrap_or_else(|| fallback())
+            .to_owned();
         prefs.work_duration = integer(
             "workDuration",
             "work_duration",
@@ -387,8 +368,22 @@ mod tests {
                 .as_object_mut()
                 .unwrap()
                 .extend(case["expected"].as_object().unwrap().clone());
-            let actual = UserPreferences::normalize(case["input"].as_object().unwrap());
+            let actual = UserPreferences::normalize(case["input"].as_object().unwrap(), || "en");
             assert_eq!(serde_json::to_value(actual).unwrap(), expected);
+        }
+    }
+
+    #[test]
+    fn saved_language_takes_precedence_over_system_detection() {
+        for (value, expected) in [
+            ("zh-TW", "zh-TW"),
+            ("en", "en"),
+            ("zh_HK", "ja"),
+            ("", "ja"),
+        ] {
+            let data = serde_json::json!({ "language": value });
+            let prefs = UserPreferences::normalize(data.as_object().unwrap(), || "ja");
+            assert_eq!(prefs.language, expected);
         }
     }
 

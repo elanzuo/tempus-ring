@@ -1,5 +1,7 @@
 import {
+  APPEARANCE_FIELDS,
   type Appearance,
+  type AppearanceField,
   type AppearancePort,
   type AppearanceSelection,
   type ApplicationPart,
@@ -14,7 +16,6 @@ import type { ThemeName } from '../types/theme-types';
 import { defaults, equalSettings, normalizePreferences } from './settings-validation';
 import { TIMER_FIELDS } from './timer-config';
 
-const APPEARANCE = ['language', 'theme'] as const;
 export const SETTINGS_GROUPS = {
   timer: TIMER_FIELDS,
   notifications: ['soundEnabled', 'notificationsEnabled', 'volume'],
@@ -45,7 +46,7 @@ export class SettingsService {
 
   constructor(private readonly deps: SettingsDependencies) {
     this.appearance = deps.appearance;
-    this.baseline = this.appearance.current();
+    this.baseline = this.appearance.inspect(this.saved).current;
     this.accepted = { theme: this.saved.theme, language: this.saved.language };
   }
 
@@ -105,8 +106,7 @@ export class SettingsService {
   }
 
   /** Exclude groups whose saved values would conflict with current edits. */
-  private retryable() {
-    const pending = this.appearance.previewing;
+  private retryable(pending: readonly AppearanceField[]) {
     return [...this.failures].filter((part) => {
       if ((part === 'theme' || part === 'language') && pending.includes(part)) return false;
       return !this.draft || !differs(part, this.draft, this.saved);
@@ -119,15 +119,16 @@ export class SettingsService {
   }
 
   private snapshot(): SettingsSnapshot {
+    const { current, pending } = this.appearance.inspect(this.saved);
     return Object.freeze({
       status: this.status,
       saved: this.saved,
       draft: this.draft,
       dirty: !!this.draft && !equalSettings(this.draft, this.saved),
-      appearance: this.appearance.current(),
-      previewing: this.appearance.previewing.length > 0,
+      appearance: current,
+      previewing: pending.length > 0,
       failures: Object.freeze([...this.failures]),
-      retryable: Object.freeze(this.retryable()),
+      retryable: Object.freeze(this.retryable(pending)),
       retrying: Object.freeze([...this.retrying]),
       busy: this.busy,
       error: this.error,
@@ -185,7 +186,7 @@ export class SettingsService {
   beginEdit() {
     if (this.status === 'restoring') this.reopen = true;
     if (this.closed || this.status !== 'closed' || this.busy || this.retrying.length) return;
-    this.baseline = this.appearance.current();
+    this.baseline = this.appearance.inspect(this.saved).current;
     this.accepted = { theme: this.saved.theme, language: this.saved.language };
     this.draft = Object.freeze({ ...this.saved });
     this.status = 'editing';
@@ -201,7 +202,7 @@ export class SettingsService {
     if (this.retrying.some((part) => differs(part, next, previous))) return;
     this.draft = next;
     if (this.error?.code !== 'save' && !this.canDiscard) this.error = null;
-    const selections = APPEARANCE.filter((field) => next[field] !== previous[field]);
+    const selections = APPEARANCE_FIELDS.filter((field) => next[field] !== previous[field]);
     const jobs = selections.map(async (field) => {
       const ok = await this.appearance.preview(field, next, (cause) => {
         if (!this.draft) return;
@@ -211,7 +212,7 @@ export class SettingsService {
       if (
         ok &&
         this.draft?.[field] === next[field] &&
-        this.appearance.current()[field] === next[field]
+        !this.appearance.inspect(next).unapplied.includes(field)
       ) {
         this.accepted = { ...this.accepted, [field]: next[field] };
       }
@@ -220,16 +221,6 @@ export class SettingsService {
     if (!jobs.length) return;
     await Promise.all(jobs);
     if (this.status === 'editing') this.publish();
-  }
-
-  private async verify(draft: UserPreferences) {
-    for (const field of APPEARANCE) {
-      if (draft[field] === this.saved[field]) continue;
-      const visible = this.appearance.current();
-      if (visible[field] !== draft[field] || (field === 'theme' && !visible.dial)) {
-        await this.appearance.apply(field, draft);
-      }
-    }
   }
 
   /** Wait for the latest selections, then write once. Unedited fallbacks stay temporary. */
@@ -244,18 +235,19 @@ export class SettingsService {
     this.status = 'saving';
     this.error = null;
     this.publish();
+    let settled: boolean;
     try {
-      if (!(await this.appearance.settle())) {
-        this.editError(this.error ?? new SettingsError('preview'));
-        return;
-      }
-      if (this.closed) return;
-      await this.verify(draft);
+      settled = await this.appearance.settle(draft, this.saved);
     } catch (reason) {
+      if (this.closed) return;
       this.editError(this.failure('preview', reason));
       return;
     }
     if (this.closed) return;
+    if (!settled) {
+      this.editError(this.error ?? new SettingsError('preview'));
+      return;
+    }
     const previous = this.saved;
     if (!equalSettings(draft, previous)) {
       try {
@@ -279,10 +271,9 @@ export class SettingsService {
   }
 
   private reconcile() {
-    const current = this.appearance.current();
-    for (const field of APPEARANCE) {
-      if (current[field] !== this.saved[field] || (field === 'theme' && !current.dial))
-        this.failures.add(field);
+    const { unapplied } = this.appearance.inspect(this.saved);
+    for (const field of APPEARANCE_FIELDS) {
+      if (unapplied.includes(field)) this.failures.add(field);
       else this.failures.delete(field);
     }
   }
@@ -290,7 +281,7 @@ export class SettingsService {
   /** Retry only failed groups and advance the baseline only for recovered fields. */
   async retryApply() {
     if (this.closed || this.busy || this.retrying.length) return;
-    this.retrying = this.retryable();
+    this.retrying = this.retryable(this.appearance.inspect(this.saved).pending);
     if (!this.retrying.length) return;
     this.publish();
     await this.applyParts(this.retrying);
@@ -311,9 +302,9 @@ export class SettingsService {
     } catch (reason) {
       if (this.closed) return;
       this.reopen = false;
-      const current = this.appearance.current();
+      const current = this.appearance.inspect(this.saved).current;
       const selection = { theme: current.theme, language: current.language };
-      for (const field of APPEARANCE) {
+      for (const field of APPEARANCE_FIELDS) {
         if (
           this.failures.has(field) &&
           current[field] === this.baseline[field] &&
@@ -346,7 +337,7 @@ export class SettingsService {
     if (this.closed) return;
     console.error('Dial unavailable', cause);
     this.failures.add('theme');
-    const current = this.appearance.current();
+    const current = this.appearance.inspect(this.saved).current;
     if (!this.busy && !this.retrying.includes('theme')) {
       await this.appearance.fallback(current.theme);
     }

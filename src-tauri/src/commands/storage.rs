@@ -23,20 +23,6 @@ pub async fn load_preferences(
 }
 
 #[tauri::command]
-pub async fn save_statistic(
-    storage: State<'_, Arc<StorageService>>,
-    statistic: TimerStatistic,
-) -> Result<(), String> {
-    let storage = storage.inner().clone();
-    super::blocking(move || {
-        storage
-            .save_statistic(&statistic)
-            .map_err(|e| e.to_string())
-    })
-    .await
-}
-
-#[tauri::command]
 pub async fn commit_statistics(
     storage: State<'_, Arc<StorageService>>,
     records: Vec<TimerStatistic>,

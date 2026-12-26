@@ -26,7 +26,8 @@ export interface Appearance {
   readonly language: string;
   readonly dial: boolean;
 }
-export type AppearanceField = 'language' | 'theme';
+export const APPEARANCE_FIELDS = ['language', 'theme'] as const;
+export type AppearanceField = (typeof APPEARANCE_FIELDS)[number];
 export type ApplicationPart = AppearanceField | 'timer' | 'notifications';
 export interface SettingsSnapshot {
   readonly status: 'closed' | 'editing' | 'saving' | 'restoring';
@@ -45,16 +46,20 @@ export interface SettingsSnapshot {
 export type SettingsListener = (snapshot: SettingsSnapshot) => void;
 
 export type AppearanceSelection = Pick<Appearance, 'language' | 'theme'>;
+export interface AppearanceState {
+  readonly current: Appearance;
+  readonly pending: readonly AppearanceField[];
+  readonly unapplied: readonly AppearanceField[];
+}
 export interface AppearancePort {
-  current(): Appearance;
-  readonly previewing: readonly AppearanceField[];
+  inspect(selection: AppearanceSelection): AppearanceState;
   switchTheme(theme: ThemeName, save: () => Promise<void>): Promise<void>;
   preview(
     field: AppearanceField,
     value: AppearanceSelection,
     failure: (cause: unknown) => void
   ): Promise<boolean>;
-  settle(): Promise<boolean>;
+  settle(draft: AppearanceSelection, saved: AppearanceSelection): Promise<boolean>;
   restore(value: Appearance, mode: 'cancel' | 'discard'): Promise<void>;
   apply(field: AppearanceField, value: AppearanceSelection): Promise<void>;
   fallback(failed: ThemeName): Promise<void>;

@@ -6,28 +6,17 @@ import { desktopPreferences, PreferenceStore, webPreferences } from '../services
 import { SettingsService } from '../services/settings-service';
 import { MainSettingsWindowBridge } from '../services/settings-window-bridge';
 import { TauriTimerService } from '../services/tauri-timer-service';
-import { TIMER_FIELDS } from '../services/timer-config';
 import { TimerController, TimerService } from '../services/timer-service';
+import { TrayLanguage } from '../services/tray-language';
 import { createWebDriver } from '../services/web-timer';
-import { type AppearancePort, SettingsError, type UserPreferences } from '../types/settings-types';
-import type { TimerConfig, TimerControls } from '../types/timer-types';
+import { type AppearancePort, SettingsError } from '../types/settings-types';
+import type { TimerControls } from '../types/timer-types';
 
 interface Runtime {
   timer: TimerControls & Pick<TimerService, 'init'>;
   createSettingsHost(settings: SettingsService, elements: EditorElements): SettingsHost;
   createSettings(appearance: AppearancePort): SettingsService;
   destroy(): void;
-}
-
-function timerConfig(value: UserPreferences): TimerConfig {
-  return {
-    workDuration: value.workDuration,
-    shortBreakDuration: value.shortBreakDuration,
-    longBreakDuration: value.longBreakDuration,
-    sessionsUntilLongBreak: value.sessionsUntilLongBreak,
-    autoStartBreaks: value.autoStartBreaks,
-    autoStartPomodoros: value.autoStartPomodoros,
-  };
 }
 
 function webRuntime(): Runtime {
@@ -52,12 +41,7 @@ function webRuntime(): Runtime {
           await timer.refresh();
           await storage.savePreferences(value);
         },
-        async timer(value) {
-          const config = timerConfig(value);
-          const current = timer.getConfig();
-          if (TIMER_FIELDS.some((key) => current[key] !== config[key]))
-            await timer.updateConfig(config);
-        },
+        timer: (value) => timer.updateConfig(value),
         notifications(value) {
           if (!notifications.configure(value))
             throw new SettingsError('apply', 'Audio unavailable');
@@ -76,8 +60,14 @@ function desktopRuntime(): Runtime {
   // Rust owns configuration and delivers reminders as part of the native commit.
   const timer = new TimerController((publish) => new TauriTimerService(publish));
   const notifications = new DesktopReminders();
+  const tray = new TrayLanguage();
+  let stopTray: (() => void) | undefined;
   return {
-    createSettingsHost: (settings) => new MainSettingsWindowBridge({ settings, notifications }),
+    createSettingsHost(settings) {
+      stopTray?.();
+      stopTray = settings.subscribe(({ appearance }) => tray.update(appearance.language));
+      return new MainSettingsWindowBridge({ settings, notifications });
+    },
     timer,
     createSettings(appearance) {
       const settings = new SettingsService({
@@ -93,6 +83,8 @@ function desktopRuntime(): Runtime {
       return settings;
     },
     destroy() {
+      stopTray?.();
+      tray.destroy();
       notifications.destroy();
       timer.destroy();
     },

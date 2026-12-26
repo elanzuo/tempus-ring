@@ -14,15 +14,24 @@ vi.mock('@tauri-apps/api/event', () => ({ listen }));
 
 function mount() {
   const runtime = createRuntime();
+  let language = 'en';
   const settings = runtime.createSettings({
-    current: () => ({ theme: 'cloudlight', language: 'en', dial: true }),
-    previewing: [],
+    inspect: () => ({
+      current: { theme: 'cloudlight', language, dial: true },
+      pending: [],
+      unapplied: [],
+    }),
     apply: vi.fn(),
     fallback: vi.fn(),
     settle: async () => true,
-    preview: vi.fn(),
+    async preview(field, next) {
+      if (field === 'language') language = next.language;
+      return true;
+    },
     switchTheme: vi.fn(),
-    restore: vi.fn(),
+    async restore(baseline) {
+      language = baseline.language;
+    },
     destroy: vi.fn(),
   });
   let state!: SettingsSnapshot;
@@ -103,6 +112,7 @@ function desktop() {
         return prefs;
       case 'reminder_unavailable':
         return { sound: false, notification: false };
+      case 'set_tray_language':
       case 'save_preferences':
         return;
       default:
@@ -214,5 +224,32 @@ it('translates an existing failure banner without a new settings snapshot', asyn
     settings.destroy();
     runtime.destroy();
     i18n.activate('en');
+  }
+});
+
+it('syncs effective desktop language on preview and cancel without persisting it', async () => {
+  const { runtime, settings } = desktop();
+  await settings.initialize();
+  const host = runtime.createSettingsHost(settings, {
+    container: document.createElement('div'),
+    launcher: document.createElement('button'),
+    themeSwitcher: document.createElement('div'),
+  });
+  const languages = () =>
+    invoke.mock.calls
+      .filter(([command]) => command === 'set_tray_language')
+      .map(([, payload]) => payload.language);
+  try {
+    await vi.waitFor(() => expect(languages()).toEqual(['en']));
+    settings.beginEdit();
+    await settings.updateDraft({ language: 'ja' });
+    await vi.waitFor(() => expect(languages()).toEqual(['en', 'ja']));
+    await settings.cancel();
+    await vi.waitFor(() => expect(languages()).toEqual(['en', 'ja', 'en']));
+    expect(invoke.mock.calls.some(([name]) => name === 'save_preferences')).toBe(false);
+  } finally {
+    host.destroy();
+    settings.destroy();
+    runtime.destroy();
   }
 });

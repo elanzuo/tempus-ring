@@ -14,7 +14,7 @@ import {
   StatisticsStorageError,
   webStatistics,
 } from './statistics-storage';
-import { enqueue } from './statistics-writes';
+import { enqueue, restoreMixed } from './statistics-writes';
 
 interface StorageBackend extends PreferenceBackend {
   statistics: StatisticsBackend;
@@ -31,7 +31,7 @@ export class StorageService extends PreferenceStore<StorageBackend> {
   /** Use the same backend for each operation, including errors and retries. */
   async saveStatistic(statistic: TimerStatistic): Promise<void> {
     const record = decodeStatistic(statistic);
-    await enqueue(this.backend.statistics, () => this.writeRecord(record));
+    await enqueue(this.backend.statistics, () => this.commitRecords([record]));
   }
 
   /** Read the latest day inside the queue so concurrent appends cannot replace each other. */
@@ -42,7 +42,7 @@ export class StorageService extends PreferenceStore<StorageBackend> {
     await enqueue(this.backend.statistics, async () => {
       const previous = await this.loadStatistics(day, day);
       // Keep the native comparison snapshot intact even if the callback mutates its argument.
-      const current = this.backend.statistics.commit ? structuredClone(previous[0]) : previous[0];
+      const current = previous[0] && decodeStatistic(previous[0]);
       const record = decodeStatistic(change(current));
       if (record.date !== day) throw new StatisticsStorageError('Cannot change statistics day');
       await this.commitRecords([record], previous);
@@ -50,23 +50,11 @@ export class StorageService extends PreferenceStore<StorageBackend> {
   }
 
   private async commitRecords(records: TimerStatistic[], expected?: TimerStatistic[]) {
-    const backend = this.backend.statistics;
-    if (!backend.commit) {
-      for (const record of records) await this.writeRecord(record);
-      return;
-    }
     try {
-      await backend.commit(records, expected);
+      await this.backend.statistics.commit(records, expected);
     } catch (error) {
+      if (error instanceof StatisticsStorageError) throw error;
       throw new StatisticsStorageError('Cannot commit statistics', error);
-    }
-  }
-
-  private async writeRecord(record: TimerStatistic) {
-    try {
-      await this.backend.statistics.write(record);
-    } catch (error) {
-      throw new StatisticsStorageError(`Cannot save statistics for ${record.date}`, error);
     }
   }
 
@@ -122,23 +110,14 @@ export class StorageService extends PreferenceStore<StorageBackend> {
       if (preferences) await this.savePreferences(preferences);
       return;
     }
-    // Observe before waiting for the queue and the cross-tab statistics lock.
-    const watch = preferences && this.backend.watchPreferences?.();
-    try {
-      await enqueue(
-        this.backend.statistics,
-        async (context) => {
-          if (preferences && !watch?.changed(context?.mixedTransitions)) {
-            const transition = await this.writePreferences(preferences, 'mixed');
-            if (transition) context?.recordMixedPreference(transition);
-          }
-          await this.commitRecords(validated);
-        },
-        preferences ? { preferences: this.backend.preferenceQueue } : 'statistics'
-      );
-    } finally {
-      watch?.stop();
-    }
+    const commit = () => this.commitRecords(validated);
+    if (!preferences) return enqueue(this.backend.statistics, commit);
+    await restoreMixed(
+      this.backend.statistics,
+      this.backend,
+      () => this.writePreferences(preferences, 'mixed'),
+      commit
+    );
   }
 
   /** Local legacy keys can still exist in a desktop webview. */

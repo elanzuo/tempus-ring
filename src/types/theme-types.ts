@@ -1,6 +1,5 @@
 export interface ThemeDefinition {
   name: ThemeName;
-  cssVariables: Record<string, string>;
   styleSheet: string;
 }
 

@@ -106,3 +106,24 @@
 | 06 样式 | 按窗口拆分入口，独立设置窗口仅使用主题色和表单布局。移除跨窗口排除选择器，拆分超限文件 | [窗口资源与紧凑布局](../tests/e2e/settings-window.spec.ts)、[主题](../tests/e2e/themes.spec.ts) |
 
 本地验证通过 `pnpm check:all`、`pnpm build`、Vitest 264 项、Rust 29 项和 Chromium / WebKit 共 144 项。macOS 调试构建使用独立应用标识。临时原生测试读回四种语言的菜单项及开始、暂停、继续、重置状态。语言预览后通过鼠标取消或 Escape 可恢复英文并继续计时。通过辅助功能编号操作取消时曾读取超时，原生菜单栏点击未实测。已点击测试通知，系统权限显示未知，未确认横幅送达。Windows 和 Linux 的测试已加入构建流程，尚无运行结果。
+
+## 2026-12-26 架构复核与回归
+
+基线为 `209548c`，以下结果来自本地工作区。R5–R8 记录本轮复现的问题，原有 R1–R4 的恢复规则保持不变。
+
+| 编号 | 修复前的触发条件与影响 | 修复后要求与回归入口 |
+| --- | --- | --- |
+| R5 | 独立设置窗口的四个监听器中，模拟操作监听注册失败，仍发起开窗请求，销毁后其余三个监听器未释放 | 部分失败时清理注册、取消编辑并允许下次打开重试。销毁后才完成的注册也要释放。见[窗口桥接测试](../tests/settings-window-bridge.test.ts) |
+| R6 | 主窗口和独立设置窗口选择 `dawn-dusk` 时，根节点背景色和文字色变量不一致。已检查的同类表单控件颜色一致 | [主题配色](../src/styles/theme-colors.css)统一提供静态颜色，主窗口、表盘预览和设置窗口按主题类切换。[跨窗口测试](../tests/e2e/settings-window.spec.ts)核对三个主题的五项变量 |
+| R7 | 浅拷贝 Web 统计后端后，写入绕过 Web Lock。在无 Web Locks 的同页测试中，早发起的异步更新覆盖了较晚的直接替换 | 包装后的后端沿用原存储的队列和加锁规则。混合恢复保留显式保存优先级，桌面端单条和批量写入共用 `commit_statistics`，追加仍校验旧快照。见[写入协调](../tests/statistics-writes.test.ts)和[跨页恢复](../tests/e2e/statistics.spec.ts) |
+| R8 | 模拟 Web 时钟读取失败，紧接着将工作时长改为 90 秒。失败请求的回滚将配置副本改回 1500 秒 | [纯时钟](../src/services/timer-clock.ts)持有已接受的配置，失败更新不污染后续补丁。保留调度与纯时钟分层，桌面自然完成提醒仍由 Rust 交付。见[计时配置测试](../tests/timer-config.test.ts) |
+
+另外三处职责调整与上述修复一起验证。
+
+- [托盘语言同步](../src/services/tray-language.ts)跟随实际生效外观，预览、取消和失败重试见[托盘语言测试](../tests/tray-language.test.ts)和[运行时测试](../tests/runtime.test.ts)。独立设置窗口只转发测试通知，浏览器仍可申请权限。
+- [Rust 语言模块](../src-tauri/src/services/locale.rs)集中处理语言校验、系统语言识别和英文回退。通知标题与正文一同回退。原统计测试移入[独立文件](../src-tauri/src/services/storage/statistics/tests.rs)。
+- 保留 `AppearancePort`。[外观协调器](../src/factories/appearance-coordinator.ts)统一判断实际生效外观、预览中与未生效的项目，保存前只修复用户编辑过的外观字段。草稿、保存和重试策略仍由设置模块管理。见[表盘测试](../tests/timer-face.test.ts)和[外观恢复测试](../tests/e2e/appearance-recovery.spec.ts)。
+
+macOS 本地通过 `pnpm check:all`、`pnpm build`、Vitest 283 项、Rust 35 项、Playwright Chromium 与 WebKit 共 148 项。整理浏览器测试辅助函数后，另行复跑设置窗口 8 项通过。
+
+使用独立应用标识启动 `pnpm tauri:dev`，通过临时脚本在原生 WebView 中驱动生产构建的界面。已验证开始、暂停、继续、重置、主题和语言预览、Escape 取消、重新打开及保存。重启后读回日语、`dawn-dusk` 和 37 分钟。未实测系统托盘菜单点击、通知横幅、Windows 或 Linux。

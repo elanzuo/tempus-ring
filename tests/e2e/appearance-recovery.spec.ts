@@ -66,11 +66,11 @@ for (const action of ['save', 'discard']) {
     await page.selectOption('#theme-select', 'nightfall');
     await expect(page.locator('.nightfall-tick')).toHaveCount(100);
     await page.evaluate(() => {
-      const original = CSSStyleDeclaration.prototype.setProperty;
-      CSSStyleDeclaration.prototype.setProperty = function (key, value, priority) {
-        if (this === document.documentElement.style && key === '--primary-color')
+      const original = DOMTokenList.prototype.add;
+      DOMTokenList.prototype.add = function (...tokens) {
+        if (this === document.documentElement.classList && tokens.includes('theme-cloudlight'))
           throw new Error('injected root activation failure');
-        return original.call(this, key, value, priority);
+        return original.apply(this, tokens);
       };
     });
     await page.keyboard.press('Escape');

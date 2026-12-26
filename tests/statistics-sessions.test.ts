@@ -35,7 +35,7 @@ it('keeps the next session active while the previous one is being saved', async 
 });
 
 it('serializes same-day updates and counts concurrent repeats once', async () => {
-  const save = vi.spyOn(webStorage.statistics, 'write');
+  const save = vi.spyOn(webStorage.statistics, 'commit');
   service.startSession(WORK);
   vi.advanceTimersByTime(60000);
   const one = service.completeSession(WORK);
@@ -64,7 +64,7 @@ it('clears after earlier writes and before subsequent completions', async () => 
 });
 
 it('propagates a failed write without losing a newer session or blocking its save', async () => {
-  vi.spyOn(webStorage.statistics, 'write').mockRejectedValueOnce(new Error('disk'));
+  vi.spyOn(webStorage.statistics, 'commit').mockRejectedValueOnce(new Error('disk'));
   service.startSession(WORK);
   const first = service.completeSession(WORK);
   service.startSession(SHORT_BREAK);
@@ -78,7 +78,7 @@ it('propagates a failed write without losing a newer session or blocking its sav
 });
 
 it('retries a failed write with the original end time', async () => {
-  vi.spyOn(webStorage.statistics, 'write').mockRejectedValueOnce(new Error('disk'));
+  vi.spyOn(webStorage.statistics, 'commit').mockRejectedValueOnce(new Error('disk'));
   service.startSession(WORK);
   vi.advanceTimersByTime(5000);
   await expect(service.completeSession(WORK)).rejects.toMatchObject({ cause: new Error('disk') });

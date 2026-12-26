@@ -23,9 +23,10 @@ export interface TimerStatistic {
 }
 
 export interface StatisticsBackend {
-  write(value: TimerStatistic): Promise<void>;
+  /** Wrappers must share the same local queue and cross-tab synchronization policy. */
+  readonly coordination: 'web' | 'desktop';
   /** Native commands can mutate the same files independently of the frontend queue. */
-  commit?(records: TimerStatistic[], expected?: TimerStatistic[]): Promise<void>;
+  commit(records: TimerStatistic[], expected?: TimerStatistic[]): Promise<void>;
   read(fromDate?: string, toDate?: string): Promise<TimerStatistic[]>;
   clear(): Promise<void>;
 }

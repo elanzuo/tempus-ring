@@ -2,7 +2,6 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import type {
   PublishTimer,
-  TimerCompletion,
   TimerControl,
   TimerDriver,
   TimerIntent,
@@ -17,12 +16,8 @@ interface NativeUpdate extends TimerUpdate {
 export class TauriTimerService implements TimerDriver {
   private unlisten?: UnlistenFn;
   private revision = -1;
-  private completedId = 0;
   private closed = false;
-  constructor(
-    private readonly publish: PublishTimer,
-    private readonly complete?: (event: TimerCompletion) => void
-  ) {}
+  constructor(private readonly publish: PublishTimer) {}
 
   /** Reconcile a resumed window without starting another clock. */
   async refresh() {
@@ -46,16 +41,10 @@ export class TauriTimerService implements TimerDriver {
 
   private accept(update: NativeUpdate) {
     if (this.closed) return;
-    // A command reply may overtake an older natural completion. Deliver the
-    // completion once without rolling the display back to its old snapshot.
-    if (update.revision > this.revision) {
-      this.revision = update.revision;
-      this.publish(update.snapshot, update.control);
-    }
-    if (this.complete && update.completion && update.completion.id > this.completedId) {
-      this.completedId = update.completion.id;
-      this.complete(update.completion);
-    }
+    // Rust owns reminder delivery. Late replies must never rewind the display.
+    if (update.revision <= this.revision) return;
+    this.revision = update.revision;
+    this.publish(update.snapshot, update.control);
   }
 
   /** Capture the displayed control before crossing the asynchronous IPC seam. */

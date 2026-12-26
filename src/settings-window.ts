@@ -45,11 +45,6 @@ export class SettingsWindowApp {
     const notifications: ReminderControls = {
       getPermission: () => this.permission,
       testNotification: () => this.client.sendAction({ type: 'testNotification' }),
-      // The main window owns the result and sends a fresh snapshot after the request.
-      requestPermission: async () => {
-        await this.client.sendAction({ type: 'requestPermission' });
-        return undefined;
-      },
     };
 
     this.form = new SettingsForm(this.themes, notifications, {

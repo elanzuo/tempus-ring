@@ -57,6 +57,11 @@ export class TimerClock {
     this.state = initialSnapshot(config);
   }
 
+  /** Return a copy so editing future defaults cannot mutate a running clock. */
+  getConfig(): TimerConfig {
+    return { ...this.config };
+  }
+
   /** Settle elapsed time even when the input is stale or configuration fails. */
   process(action: ClockAction, now: number) {
     const before = this.state;
