@@ -31,7 +31,10 @@ it('reads the native representation and writes a payload accepted by Rust', asyn
     toDate: entry.date,
   });
   await desktop.saveStatistic(entry);
-  expect(invoke).toHaveBeenLastCalledWith('save_statistic', { statistic: record.web });
+  expect(invoke).toHaveBeenLastCalledWith('commit_statistics', {
+    records: [record.web],
+    expected: null,
+  });
 });
 
 it('never reads, changes or clears browser copies after native errors', async () => {
@@ -91,7 +94,7 @@ it('keeps the first and last UTC dates in a month without counting adjacent days
   expect(month.totalPomodoros).toBe(2);
   expect(month.totalWorkTime).toBe(120);
   expect(month.weeklyBreakdown[0]?.weekStart).toBe('2024-01-28');
-  expect(month.weeklyBreakdown.at(-1)?.weekEnd).toBe('2024-03-02');
+  expect(month.weeklyBreakdown[month.weeklyBreakdown.length - 1]?.weekEnd).toBe('2024-03-02');
 });
 
 it('imports a native backup without repairing missing preferences or losing session fields', async () => {
@@ -322,7 +325,7 @@ it('keeps plain settings saves independent of a stalled statistics write', async
   });
   const store = new StorageService({
     ...webStorage,
-    statistics: { ...webStorage.statistics, write: () => gate },
+    statistics: { ...webStorage.statistics, commit: () => gate },
   });
   const pending = store.saveStatistic(entry);
   try {
@@ -378,7 +381,7 @@ it('does not cancel a mixed restore for unrelated storage changes', async () => 
 it('releases the preference watcher after a failed mixed restore', async () => {
   const add = vi.spyOn(window, 'addEventListener');
   const remove = vi.spyOn(window, 'removeEventListener');
-  const write = vi.spyOn(webStorage.statistics, 'write').mockRejectedValueOnce(new Error('disk'));
+  const write = vi.spyOn(webStorage.statistics, 'commit').mockRejectedValueOnce(new Error('disk'));
   try {
     await expect(
       web.importData({ preferences: defaults('ja'), statistics: [entry] })
@@ -463,4 +466,19 @@ it('distinguishes lock-ordered mixed transitions from external raw edits and sam
   } finally {
     watchSameValue?.stop();
   }
+});
+
+it('keeps the native comparison snapshot intact during in-place session edits', async () => {
+  vi.mocked(invoke).mockResolvedValueOnce([record.native]).mockResolvedValueOnce(undefined);
+  await desktop.updateStatistic(entry.date, (previous) => {
+    if (!previous?.sessions[0]) throw new Error('Expected a saved session');
+    previous.sessions[0].completed = false;
+    return previous;
+  });
+  expect(invoke).toHaveBeenLastCalledWith('commit_statistics', {
+    expected: [entry],
+    records: [
+      { ...entry, sessions: [{ ...entry.sessions[0], completed: false }, entry.sessions[1]] },
+    ],
+  });
 });

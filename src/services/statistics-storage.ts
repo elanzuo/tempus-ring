@@ -110,8 +110,15 @@ export function hasWebStatistics(): boolean {
 }
 
 export const webStatistics: StatisticsBackend = {
-  async write(value) {
-    localStorage.setItem(PREFIX + value.date, JSON.stringify(value));
+  coordination: 'web',
+  async commit(records) {
+    for (const value of records) {
+      try {
+        localStorage.setItem(PREFIX + value.date, JSON.stringify(value));
+      } catch (error) {
+        throw new StatisticsStorageError(`Cannot save statistics for ${value.date}`, error);
+      }
+    }
   },
   async read(fromDate, toDate) {
     const result: TimerStatistic[] = [];
@@ -137,7 +144,7 @@ export const webStatistics: StatisticsBackend = {
 };
 
 export const desktopStatistics: StatisticsBackend = {
-  write: (statistic) => invoke('save_statistic', { statistic }),
+  coordination: 'desktop',
   commit: (records, expected) =>
     invoke('commit_statistics', { records, expected: expected ?? null }),
   async read(fromDate, toDate) {

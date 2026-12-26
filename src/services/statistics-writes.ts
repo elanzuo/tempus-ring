@@ -1,11 +1,6 @@
 import type { StatisticsBackend } from '../types/statistics-types';
-import type { PreferenceTransition } from './preference-store';
-import {
-  desktopStatistics,
-  hasWebStatistics,
-  StatisticsStorageError,
-  webStatistics,
-} from './statistics-storage';
+import type { PreferenceBackend, PreferenceTransition } from './preference-store';
+import { hasWebStatistics, StatisticsStorageError } from './statistics-storage';
 import { reserveWrites } from './write-queue';
 
 type WriteKind = 'statistics' | 'clear' | 'mixed';
@@ -14,8 +9,9 @@ const MIXED_PREFERENCES = 'tempus_ring_mixed_preferences';
 const MAX_MIXED_HISTORY = 32;
 const LOCK = 'tempus-ring:statistics';
 const EMPTY = 'empty';
+const queues = { web: {}, desktop: {} };
 
-export interface WriteContext {
+interface WriteContext {
   readonly mixedTransitions: readonly PreferenceTransition[];
   recordMixedPreference(transition: PreferenceTransition): void;
 }
@@ -233,10 +229,10 @@ async function withStatisticsLock(
   let acquired = false;
   try {
     const locks = globalThis.navigator?.locks;
-    if (!locks || (backend !== webStatistics && backend !== desktopStatistics)) return operation();
+    if (!locks) return operation();
     await locks.request(LOCK, () => {
       acquired = true;
-      return backend === webStatistics
+      return backend.coordination === 'web'
         ? webWrite(operation, kind === 'clear', kind === 'mixed')
         : operation();
     });
@@ -246,14 +242,40 @@ async function withStatisticsLock(
   }
 }
 
-/** Mixed restores reserve both stores before waiting for the cross-tab lock. */
+/** Use the store's queue even when a wrapper changes the backend object. */
 export function enqueue(
   backend: StatisticsBackend,
-  operation: (context?: WriteContext) => Promise<void>,
-  kind: 'statistics' | 'clear' | { preferences: object } = 'statistics'
+  operation: () => Promise<void>,
+  kind: 'statistics' | 'clear' = 'statistics'
 ) {
-  const mixed = typeof kind === 'object';
-  return reserveWrites(mixed ? [backend, kind.preferences] : [backend], () =>
-    withStatisticsLock(backend, operation, mixed ? 'mixed' : kind)
+  return reserveWrites([queues[backend.coordination]], () =>
+    withStatisticsLock(backend, operation, kind)
   );
+}
+
+/** Watch before queuing both stores and keep independent saves ahead of imported preferences. */
+export async function restoreMixed(
+  backend: StatisticsBackend,
+  preferences: PreferenceBackend,
+  writePreferences: () => Promise<PreferenceTransition | undefined>,
+  commitRecords: () => Promise<void>
+) {
+  const watch = preferences.watchPreferences?.();
+  try {
+    await reserveWrites([queues[backend.coordination], preferences.preferenceQueue], () =>
+      withStatisticsLock(
+        backend,
+        async (context) => {
+          if (!watch?.changed(context?.mixedTransitions)) {
+            const transition = await writePreferences();
+            if (transition) context?.recordMixedPreference(transition);
+          }
+          await commitRecords();
+        },
+        'mixed'
+      )
+    );
+  } finally {
+    watch?.stop();
+  }
 }
