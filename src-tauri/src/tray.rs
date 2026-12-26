@@ -16,7 +16,7 @@ struct Controls<R: Runtime> {
     settings: MenuItem<R>,
     show_hide: MenuItem<R>,
     quit: MenuItem<R>,
-    displayed: Mutex<Displayed>,
+    displayed: Mutex<TrayState>,
 }
 
 #[derive(Clone, Copy)]
@@ -28,11 +28,14 @@ struct Displayed {
     locale: &'static serde_json::Value,
 }
 impl Displayed {
-    fn text(self, section: &str, key: &str) -> &'static str {
+    fn text(self, section: &str, key: &'static str) -> &'static str {
         self.locale[section][key]
             .as_str()
             .or_else(|| dictionary("en")[section][key].as_str())
-            .expect("missing built-in tray translation")
+            .unwrap_or_else(|| {
+                eprintln!("Missing built-in tray translation: {section}.{key}");
+                key
+            })
     }
 
     fn tooltip(self) -> String {
@@ -139,12 +142,25 @@ pub fn create_tray<R: Runtime>(app: &App<R>, prefs: &UserPreferences) -> tauri::
         settings,
         show_hide,
         quit,
-        displayed: Mutex::new(displayed),
+        displayed: Mutex::new(TrayState {
+            applied: displayed,
+            pending: None,
+        }),
     });
     // Create tray icon with menu
-    let _tray = TrayIconBuilder::with_id("main-tray")
+    let icon = app.default_window_icon().ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::NotFound,
+            "Missing default window icon for tray",
+        )
+    })?;
+    let builder = TrayIconBuilder::with_id("main-tray");
+    // AppKit's menu loop consumes mouse-up before the window toggle can run.
+    #[cfg(target_os = "macos")]
+    let builder = builder.show_menu_on_left_click(false);
+    let _tray = builder
         .menu(&menu)
-        .icon(app.default_window_icon().unwrap().clone())
+        .icon(icon.clone())
         .tooltip(displayed.tooltip())
         .on_menu_event(|app, event| {
             handle_menu_event(app, event.id.as_ref());
@@ -164,7 +180,7 @@ fn handle_menu_event<R: Runtime>(app: &AppHandle<R>, menu_id: &str) {
             // Capture the label's meaning before the blocking task can be delayed.
             let controls = app.state::<Controls<R>>();
             let action = match controls.displayed.lock() {
-                Ok(displayed) => displayed.action(menu_id),
+                Ok(state) => state.applied.action(menu_id),
                 Err(e) => {
                     eprintln!("Tray controls unavailable: {e}");
                     return;
@@ -193,15 +209,20 @@ fn handle_menu_event<R: Runtime>(app: &AppHandle<R>, menu_id: &str) {
     }
 }
 
+fn should_hide(visible: bool, minimized: bool) -> bool {
+    visible && !minimized
+}
+
 fn toggle_window<R: Runtime>(app: &AppHandle<R>) {
     let Some(window) = app.get_webview_window("main") else {
         eprintln!("Main window unavailable");
         return;
     };
     let result = window.is_visible().and_then(|visible| {
-        if visible {
+        if should_hide(visible, window.is_minimized()?) {
             window.hide()
         } else {
+            window.unminimize()?;
             window.show()?;
             window.set_focus()
         }
@@ -222,7 +243,38 @@ fn handle_tray_event<R: Runtime>(tray: &tauri::tray::TrayIcon<R>, event: TrayIco
     }
 }
 
+struct TrayState {
+    applied: Displayed,
+    pending: Option<Displayed>,
+}
+
+// Keep the desired state after partial writes, but only advertise a fully applied action.
 // Both writers run on the main thread. Never hold the action lock across menu calls.
+fn update_display(
+    state: &Mutex<TrayState>,
+    change: impl FnOnce(&mut Displayed),
+    apply: impl FnOnce(Option<Displayed>, Displayed) -> Result<(), String>,
+) -> Result<(), String> {
+    let lock = || state.lock().map_err(|e| e.to_string());
+    let (previous, mut next) = {
+        let state = lock()?;
+        (
+            state.pending.is_none().then_some(state.applied),
+            state.pending.unwrap_or(state.applied),
+        )
+    };
+    change(&mut next);
+    let result = apply(previous, next);
+    let mut state = lock()?;
+    if result.is_ok() {
+        state.applied = next;
+        state.pending = None;
+    } else {
+        state.pending = Some(next);
+    }
+    result
+}
+
 fn refresh<R: Runtime>(
     app: &AppHandle<R>,
     change: impl FnOnce(&mut Displayed),
@@ -230,35 +282,34 @@ fn refresh<R: Runtime>(
     let controls = app
         .try_state::<Controls<R>>()
         .ok_or("Tray not initialized")?;
-    let current = || controls.displayed.lock().map_err(|e| e.to_string());
-    let previous = *current()?;
-    let mut next = previous;
-    change(&mut next);
-    let err = |e: tauri::Error| e.to_string();
-    if !std::ptr::eq(previous.locale, next.locale) {
-        for (item, key) in [
-            (&controls.reset, "reset"),
-            (&controls.settings, "settings"),
-            (&controls.show_hide, "showHide"),
-            (&controls.quit, "quit"),
-        ] {
-            item.set_text(next.text("tray", key)).map_err(err)?;
+    update_display(&controls.displayed, change, |previous, next| {
+        let err = |e: tauri::Error| format!("Failed to update tray: {e}");
+        if previous.is_none_or(|old| !std::ptr::eq(old.locale, next.locale)) {
+            for (item, key) in [
+                (&controls.reset, "reset"),
+                (&controls.settings, "settings"),
+                (&controls.show_hide, "showHide"),
+                (&controls.quit, "quit"),
+            ] {
+                item.set_text(next.text("tray", key)).map_err(err)?;
+            }
         }
-    }
-    if previous.primary().0 != next.primary().0 {
-        controls.primary.set_text(next.primary().0).map_err(err)?;
-    }
-    *current()? = next;
-    if previous.status != next.status {
-        controls
-            .reset
-            .set_enabled(next.status != TimerStatus::Waiting)
+        if previous.is_none_or(|old| old.status != next.status) {
+            controls
+                .reset
+                .set_enabled(next.status != TimerStatus::Waiting)
+                .map_err(err)?;
+        }
+        app.tray_by_id("main-tray")
+            .ok_or("Tray icon unavailable")?
+            .set_tooltip(Some(next.tooltip()))
             .map_err(err)?;
-    }
-    app.tray_by_id("main-tray")
-        .ok_or("Tray icon unavailable")?
-        .set_tooltip(Some(next.tooltip()))
-        .map_err(err)
+        // Keep the visible primary intent in sync with the committed action target.
+        if previous.is_none_or(|old| old.primary().0 != next.primary().0) {
+            controls.primary.set_text(next.primary().0).map_err(err)?;
+        }
+        Ok(())
+    })
 }
 
 pub(crate) fn set_language<R: Runtime>(app: &AppHandle<R>, language: &str) -> Result<(), String> {
@@ -278,99 +329,4 @@ pub fn update_tray_menu<R: Runtime>(app: &AppHandle<R>, update: TimerUpdate) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn menu_actions_retain_the_displayed_intent_and_target() {
-        let target = TimerControl {
-            period_id: 4,
-            control_version: 9,
-        };
-        for (status, label, intent) in [
-            (TimerStatus::Waiting, "Start Timer", Intent::Start),
-            (TimerStatus::Running, "Pause Timer", Intent::Pause),
-            (TimerStatus::Paused, "Resume Timer", Intent::Resume),
-        ] {
-            let displayed = Displayed {
-                status,
-                target,
-                phase: TimerPhase::Work,
-                remaining: 65,
-                locale: dictionary("en"),
-            };
-            assert_eq!(displayed.primary().0, label);
-            for (id, expected) in [("start_pause", intent), ("reset", Intent::Reset)] {
-                let Some(Action::Control(actual, captured)) = displayed.action(id) else {
-                    panic!("Missing tray action")
-                };
-                assert_eq!((actual, captured), (expected, target));
-            }
-        }
-    }
-
-    #[test]
-    fn tray_locales_cover_all_actions_and_clock_states() {
-        for (lang, start) in [
-            ("en", "Start Timer"),
-            ("zh-CN", "开始计时"),
-            ("zh-TW", "開始計時"),
-            ("ja", "タイマーを開始"),
-            ("unknown", "Start Timer"),
-        ] {
-            let locale = dictionary(lang);
-            for key in [
-                "start", "pause", "resume", "reset", "settings", "showHide", "quit", "waiting",
-                "running",
-            ] {
-                assert!(locale["tray"][key].as_str().is_some_and(|v| !v.is_empty()));
-            }
-            let mut d = Displayed {
-                status: TimerStatus::Waiting,
-                target: TimerControl::INITIAL,
-                phase: TimerPhase::Work,
-                remaining: 65,
-                locale,
-            };
-            assert_eq!(d.primary().0, start);
-            for (status, phase, phase_key, section, key, action) in [
-                (
-                    TimerStatus::Waiting,
-                    TimerPhase::Work,
-                    "work",
-                    "tray",
-                    "waiting",
-                    "start",
-                ),
-                (
-                    TimerStatus::Running,
-                    TimerPhase::ShortBreak,
-                    "shortBreak",
-                    "tray",
-                    "running",
-                    "pause",
-                ),
-                (
-                    TimerStatus::Paused,
-                    TimerPhase::LongBreak,
-                    "longBreak",
-                    "timer",
-                    "paused",
-                    "resume",
-                ),
-            ] {
-                d.status = status;
-                d.phase = phase;
-                assert_eq!(d.primary().0, locale["tray"][action]);
-                assert_eq!(
-                    d.tooltip(),
-                    format!(
-                        "Tempus Ring - {} ({}) 1:05",
-                        locale["timer"][phase_key].as_str().unwrap(),
-                        locale[section][key].as_str().unwrap()
-                    )
-                );
-            }
-        }
-    }
-}
+mod tests;

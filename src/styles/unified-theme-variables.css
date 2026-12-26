@@ -30,6 +30,12 @@
      布局和间距系统 - 所有主题保持一致
      ============================================== */
 
+  --spacing-xs: 0.75rem;
+  --spacing-sm: 1rem;
+  --spacing-md: 1.5rem;
+  --spacing-lg: 2rem;
+  --spacing-xl: 2.5rem;
+
   /* 组件间距 */
   --timer-element-gap: 0.625rem; /* 10px - 组件间紧凑间距 */
   --timer-section-gap: 0.875rem; /* 14px - 区块间间距 */
@@ -93,10 +99,12 @@
   --z-ticks: 1; /* 刻度层 */
   --z-progress: 5; /* 进度环层 */
   --z-hand: 10; /* 指针层 */
+  --z-raised: 20;
   --z-center-dot: 20; /* 中心点层 */
   --z-controls: 30; /* 控制按钮层 */
   --z-overlay: 40; /* 覆盖层 */
   --z-modal: 50; /* 模态层 */
+  --z-toast: 60;
 
   /* ==============================================
      动态变量 - 由 JavaScript 控制的动态值

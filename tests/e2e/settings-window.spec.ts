@@ -15,6 +15,15 @@ test('dedicated settings loads its own layout without mounting the timer', async
   await page.goto('/?window=settings&theme=nightfall');
   await expect(page.locator('.settings-window-shell')).toBeVisible();
   await expect(page.locator('.settings-form')).toHaveCSS('background-color', 'rgb(22, 32, 50)');
+  await expect(page.locator('.settings-footer')).toHaveCSS('border-top-color', 'rgb(43, 57, 80)');
+  for (const [token, value] of Object.entries({
+    '--surface-color': '#162032',
+    '--border-color': '#2b3950',
+    '--text-primary': '#f8fafc',
+    '--accent-color': '#a855f7',
+  })) {
+    await expect(page.locator('html')).toHaveCSS(token, value);
+  }
   expect(dialStyles).toEqual([]);
   await expect(page.locator('.settings-header')).toBeHidden();
   await expect(page.locator('#timer-display')).toHaveCount(0);
@@ -40,7 +49,9 @@ test('dedicated settings loads its own layout without mounting the timer', async
   expect(colors).toEqual([night, ['rgb(24, 24, 27)', 'rgb(255, 255, 255)'], night]);
 });
 
-test('compact timer respects reduced motion and hides editing controls in print', async ({ page }) => {
+test('compact timer respects reduced motion and hides editing controls in print', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 350, height: 500 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
@@ -53,4 +64,28 @@ test('compact timer respects reduced motion and hides editing controls in print'
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('#settings-panel')).toBeHidden();
   await expect(page.locator('#timer-display')).toBeVisible();
+});
+
+test('compact main window resolves layout tokens and owns its feedback banner', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 350, height: 500 });
+  await page.goto('/');
+  await expect(page.locator('#start-btn')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.settings-feedback--banner')).toHaveCSS('position', 'fixed');
+  const missing = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    return [
+      '--spacing-xs',
+      '--spacing-sm',
+      '--spacing-md',
+      '--spacing-lg',
+      '--spacing-xl',
+      '--ui-font-size-xs',
+      '--ui-font-size-sm',
+      '--ui-font-size-base',
+    ].filter((name) => !root.getPropertyValue(name).trim());
+  });
+  expect(missing).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(350);
 });

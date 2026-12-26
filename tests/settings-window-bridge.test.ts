@@ -5,7 +5,6 @@ import {
   MAIN_WINDOW_LABEL,
   MainSettingsWindowBridge,
   SETTINGS_EVENTS,
-  SETTINGS_WINDOW_LABEL,
   type SettingsWindowStatePayload,
   serializeSettingsSnapshot,
   type WindowBridgeTransport,
@@ -113,12 +112,13 @@ describe('settings-window-bridge', () => {
       notifications,
       transport: bus.transport,
     });
-    const client = createSettingsWindowClient(bus.transport);
+    const client = createSettingsWindowClient(1, bus.transport);
     const received: SettingsWindowStatePayload[] = [];
     const unlisten = await client.onState((payload) => received.push(payload));
 
     const snapshot = createSnapshot();
-    bridge.publish(snapshot);
+    bridge.render(snapshot);
+    await vi.waitFor(() => expect(received.length).toBeGreaterThan(0));
     await client.sendReady();
 
     expect(received.length).toBeGreaterThanOrEqual(1);
@@ -172,31 +172,32 @@ describe('settings-window-bridge', () => {
     expect(settings.beginEdit).toHaveBeenCalledTimes(1);
 
     // Clicking tray Settings again while editing focuses the existing window
-    bridge.publish(createSnapshot({ busy: false, status: 'editing' }));
+    bridge.render(createSnapshot({ busy: false, status: 'editing' }));
+    await vi.waitFor(() => expect(bus.openWindow).toHaveBeenCalledOnce());
     await bus.transport.emitTo(MAIN_WINDOW_LABEL, SETTINGS_EVENTS.OPEN_REQUESTED, null);
-    await vi.waitFor(() => expect(bus.openWindow).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(bus.openWindow).toHaveBeenCalledTimes(2));
 
     // Busy edits ignore native destroyed notifications until settled
-    bridge.publish(createSnapshot({ busy: true, status: 'saving' }));
-    await bus.transport.emitTo(MAIN_WINDOW_LABEL, SETTINGS_EVENTS.WINDOW_CLOSED, null);
+    bridge.render(createSnapshot({ busy: true, status: 'saving' }));
+    await bus.transport.emitTo(MAIN_WINDOW_LABEL, SETTINGS_EVENTS.WINDOW_CLOSED, 1);
     expect(settings.cancel).not.toHaveBeenCalled();
 
     await bus.transport.emitTo(MAIN_WINDOW_LABEL, SETTINGS_EVENTS.OPEN_REQUESTED, null);
-    await vi.waitFor(() => expect(bus.openWindow).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(bus.openWindow).toHaveBeenCalledTimes(3));
     expect(settings.beginEdit).toHaveBeenCalledTimes(1);
 
     // Closing the native window while editing rolls back unsaved previews via cancel()
-    bridge.publish(createSnapshot({ busy: false, status: 'editing' }));
-    await bus.transport.emitTo(MAIN_WINDOW_LABEL, SETTINGS_EVENTS.WINDOW_CLOSED, null);
+    bridge.render(createSnapshot({ busy: false, status: 'editing' }));
+    await bus.transport.emitTo(MAIN_WINDOW_LABEL, SETTINGS_EVENTS.WINDOW_CLOSED, 2);
     expect(settings.cancel).toHaveBeenCalledTimes(1);
 
     // Already closed state (e.g. after Save) does not trigger another cancel
-    bridge.publish(createSnapshot({ status: 'closed', draft: null }));
-    await bus.transport.emitTo(MAIN_WINDOW_LABEL, SETTINGS_EVENTS.WINDOW_CLOSED, null);
+    bridge.render(createSnapshot({ status: 'closed', draft: null }));
+    await bus.transport.emitTo(MAIN_WINDOW_LABEL, SETTINGS_EVENTS.WINDOW_CLOSED, 2);
     expect(settings.cancel).toHaveBeenCalledTimes(1);
     expect(
       bus.emitted.some(
-        (entry) => entry.target === SETTINGS_WINDOW_LABEL && entry.event === SETTINGS_EVENTS.STATE
+        (entry) => entry.target === 'settings-1' && entry.event === SETTINGS_EVENTS.STATE
       )
     ).toBe(true);
 
@@ -268,4 +269,151 @@ describe('settings-window-bridge', () => {
     await vi.waitFor(() => expect(apply.mock.calls).toEqual([['ja'], ['en']]));
     bridge.destroy();
   });
+});
+
+function nativeSession() {
+  const bus = createMemoryBus();
+  const settings = {
+    beginEdit: vi.fn(),
+    cancel: vi.fn(),
+    save: vi.fn(),
+    discard: vi.fn(),
+    updateDraft: vi.fn(),
+    retryApply: vi.fn(),
+  };
+  const bridge = new MainSettingsWindowBridge({
+    settings,
+    transport: bus.transport,
+    notifications: { getPermission: () => 'unknown', testNotification: vi.fn() },
+  });
+  const destroyed = (id = 1) =>
+    bus.transport.emitTo(MAIN_WINDOW_LABEL, SETTINGS_EVENTS.WINDOW_CLOSED, id);
+  const render = (patch: Partial<SettingsSnapshot> = {}) => bridge.render(createSnapshot(patch));
+  return { ...bus, settings, bridge, destroyed, render };
+}
+
+it('isolates a rapid reopen from old inputs, actions and delayed destruction', async () => {
+  const s = nativeSession();
+  const saved = defaults('en');
+  s.render({ draft: { ...saved, workDuration: 2400 } });
+  await vi.waitFor(() => expect(s.openWindow).toHaveBeenCalledOnce());
+  s.render({ status: 'restoring', busy: true });
+  s.render({ status: 'closed', draft: null });
+  s.render();
+  await vi.waitFor(() => expect(s.openWindow).toHaveBeenCalledTimes(2));
+  expect(s.closeWindow).toHaveBeenCalledWith(1);
+  expect(s.openWindow).toHaveBeenLastCalledWith(2, saved.theme, 'en', false);
+  const state = s.emitted.find((entry) => entry.target === 'settings-2')
+    ?.payload as SettingsWindowStatePayload;
+  expect(state.snapshot.draft).toEqual(saved);
+  await s.destroyed();
+  await createSettingsWindowClient(1, s.transport).sendAction({ type: 'cancel' });
+  expect(s.settings.cancel).not.toHaveBeenCalled();
+  await s.destroyed(2);
+  expect(s.settings.cancel).toHaveBeenCalledOnce();
+});
+
+for (const patch of [{ busy: true, status: 'saving' as const }, { retrying: ['timer' as const] }]) {
+  it('defers native close until editing resumes after ' + JSON.stringify(patch), async () => {
+    const s = nativeSession();
+    s.render();
+    await vi.waitFor(() => expect(s.openWindow).toHaveBeenCalledOnce());
+    s.render(patch);
+    await s.destroyed();
+    expect(s.settings.cancel).not.toHaveBeenCalled();
+    s.render();
+    s.render();
+    expect(s.settings.cancel).toHaveBeenCalledOnce();
+  });
+}
+
+it('clears deferred close after a successful save', async () => {
+  const s = nativeSession();
+  s.render({ busy: true, status: 'saving' });
+  await s.destroyed();
+  s.render({ status: 'closed', draft: null });
+  s.render();
+  expect(s.settings.cancel).not.toHaveBeenCalled();
+});
+
+it('rolls back if creation fails and restores recovery controls if rollback fails', async () => {
+  const s = nativeSession();
+  s.openWindow.mockRejectedValueOnce(new Error('unavailable'));
+  s.render();
+  await vi.waitFor(() => expect(s.settings.cancel).toHaveBeenCalledOnce());
+  s.render({ busy: true, status: 'restoring' });
+  s.render({ canDiscard: true, error: new SettingsError('restore') });
+  await vi.waitFor(() => expect(s.openWindow).toHaveBeenCalledTimes(2));
+  expect(s.settings.discard).not.toHaveBeenCalled();
+});
+
+it('exits without saving when even the recovery window cannot open', async () => {
+  const s = nativeSession();
+  s.openWindow.mockRejectedValue(new Error('unavailable'));
+  s.render();
+  await vi.waitFor(() => expect(s.settings.cancel).toHaveBeenCalledOnce());
+  s.render({ status: 'restoring', busy: true });
+  s.render({ canDiscard: true, error: new SettingsError('restore') });
+  await vi.waitFor(() => expect(s.settings.discard).toHaveBeenCalledOnce());
+  expect(s.settings.save).not.toHaveBeenCalled();
+  expect(s.openWindow).toHaveBeenCalledTimes(2);
+});
+
+it('keeps the draft when only focusing an existing window fails', async () => {
+  const s = nativeSession();
+  s.render();
+  await vi.waitFor(() => expect(s.openWindow).toHaveBeenCalledOnce());
+  s.openWindow.mockRejectedValueOnce(new Error('focus denied'));
+  s.bridge.requestOpen();
+  await vi.waitFor(() => expect(s.openWindow).toHaveBeenCalledTimes(2));
+  expect(s.settings.cancel).not.toHaveBeenCalled();
+  await s.destroyed();
+  expect(s.settings.cancel).toHaveBeenCalledOnce();
+});
+
+it.each(['retry', 'save'] as const)(
+  'honors a pending native close after %s in the recovery window',
+  async (operation) => {
+    const s = nativeSession();
+    const recovery = { canDiscard: true, error: new SettingsError('restore') };
+    s.render(recovery);
+    await vi.waitFor(() => expect(s.openWindow).toHaveBeenCalledOnce());
+
+    const pending: Partial<SettingsSnapshot> =
+      operation === 'retry'
+        ? { ...recovery, retrying: ['notifications'] }
+        : { canDiscard: true, status: 'saving', busy: true };
+    s.render(pending);
+    await s.destroyed();
+    s.render(pending);
+    expect(s.settings.cancel).not.toHaveBeenCalled();
+
+    s.render(
+      operation === 'retry' ? recovery : { canDiscard: true, error: new SettingsError('save') }
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(s.openWindow).toHaveBeenCalledOnce();
+    expect(s.settings.cancel).toHaveBeenCalledOnce();
+    s.render({ ...recovery, status: 'restoring', busy: true });
+    if (operation === 'retry') {
+      s.render({ status: 'closed', draft: null });
+      await Promise.resolve();
+      expect(s.openWindow).toHaveBeenCalledOnce();
+    } else {
+      s.render(recovery);
+      await vi.waitFor(() => expect(s.openWindow).toHaveBeenCalledTimes(2));
+    }
+    expect(s.settings.cancel).toHaveBeenCalledOnce();
+  }
+);
+
+it('reopens recovery without a second cancel if the window closes during restoration', async () => {
+  const s = nativeSession();
+  s.render();
+  await vi.waitFor(() => expect(s.openWindow).toHaveBeenCalledOnce());
+  s.render({ status: 'restoring', busy: true });
+  await s.destroyed();
+  s.render({ canDiscard: true, error: new SettingsError('restore') });
+  await vi.waitFor(() => expect(s.openWindow).toHaveBeenCalledTimes(2));
+  expect(s.settings.cancel).not.toHaveBeenCalled();
 });

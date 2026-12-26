@@ -17,7 +17,6 @@
    第三层：组件样式系统 - BEM Components
    ============================================== */
 /* 采用 BEM 命名规范的组件样式，依赖上述变量 */
-@import './components/timer-elements.css';
 @import './components.css';
 @import './themes/nightfall-dial.css';
 @import './components/timer-face.css';
@@ -69,7 +68,7 @@ html {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--spacing-md);
+  padding: 0;
   background: transparent; /* Let body background show through */
 }
 

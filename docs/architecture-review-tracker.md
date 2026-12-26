@@ -101,7 +101,7 @@
 | 01 设置窗口 | 公用入口只协调快捷键、启动按钮和提示。浏览器弹窗和桌面独立窗口分别管理交互。过期状态、异步预览与打开后立即关闭均有保护 | [窗口桥接](../tests/settings-window-bridge.test.ts)、[窗口生命周期](../tests/settings-window.test.ts)、[取消与焦点](../tests/e2e/settings.spec.ts) |
 | 02 设置存储 | 偏好读写独立，混合恢复仍需协调统计与偏好。移除导出、任意路径备份与恢复三个 IPC，保留内部数据校验与备份能力 | [统计存储](../tests/statistics-storage.test.ts)、[跨页恢复](../tests/e2e/statistics.spec.ts) |
 | 03 计时驱动 | 桌面端移除配置副本，Web 保留调度与纯时钟分层，以便模拟到期边界 | [运行时](../tests/runtime.test.ts)、[截止时间](../tests/timer-deadlines.test.ts)、[桌面事件](../tests/tauri-timer-service.test.ts) |
-| 04 原生计时与托盘 | 统一桌面线程入口，阻塞工作移到工作线程。托盘先初始化，菜单动作绑定显示时的目标，四语文案跟随预览和取消 | [线程集成](../src-tauri/tests/commands.rs)、[菜单测试](../src-tauri/src/tray.rs) |
+| 04 原生计时与托盘 | 统一桌面线程入口，阻塞工作移到工作线程。托盘先初始化，菜单动作绑定显示时的目标，四语文案跟随预览和取消 | [线程集成](../src-tauri/tests/commands.rs)、[菜单测试](../src-tauri/src/tray/tests.rs) |
 | 05 表盘 | 清除 Canvas 遗留、无效尺寸更新和冗余渲染接口，保留可独立测试的外观协调与资源回收 | [渲染器](../tests/renderers.test.ts)、[重复切换](../tests/e2e/renderer-lifecycle.spec.ts) |
 | 06 样式 | 按窗口拆分入口，独立设置窗口仅使用主题色和表单布局。移除跨窗口排除选择器，拆分超限文件 | [窗口资源与紧凑布局](../tests/e2e/settings-window.spec.ts)、[主题](../tests/e2e/themes.spec.ts) |
 

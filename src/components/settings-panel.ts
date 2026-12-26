@@ -1,3 +1,4 @@
+import '@/styles/settings-panel.css';
 import { i18n } from '../i18n';
 import type { SettingsService } from '../services/settings-service';
 import type { SettingsSnapshot } from '../types/settings-types';
