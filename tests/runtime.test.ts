@@ -14,15 +14,24 @@ vi.mock('@tauri-apps/api/event', () => ({ listen }));
 
 function mount() {
   const runtime = createRuntime();
+  let language = 'en';
   const settings = runtime.createSettings({
-    current: () => ({ theme: 'cloudlight', language: 'en', dial: true }),
-    previewing: [],
+    inspect: () => ({
+      current: { theme: 'cloudlight', language, dial: true },
+      pending: [],
+      unapplied: [],
+    }),
     apply: vi.fn(),
     fallback: vi.fn(),
     settle: async () => true,
-    preview: vi.fn(),
+    async preview(field, next) {
+      if (field === 'language') language = next.language;
+      return true;
+    },
     switchTheme: vi.fn(),
-    restore: vi.fn(),
+    async restore(baseline) {
+      language = baseline.language;
+    },
     destroy: vi.fn(),
   });
   let state!: SettingsSnapshot;

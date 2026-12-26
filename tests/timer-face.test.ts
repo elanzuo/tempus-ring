@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { TimerFace } from '../src/components/timer-face';
 import { AppearanceCoordinator } from '../src/factories/appearance-coordinator';
+import { SettingsService } from '../src/services/settings-service';
+import { defaults } from '../src/services/settings-validation';
 import { ThemeManager } from '../src/services/theme-manager';
 import { TimerPhase, type ThemeName } from '../src/types';
 
@@ -141,6 +143,43 @@ it('cancels pending observation on shutdown', async () => {
   appearance.destroy();
   await expect(pending).rejects.toThrow('discarded');
   expect(vi.getTimerCount()).toBe(0);
+});
+
+it.each(['shutdown', 'timeout'])('handles %s during a save-time dial repair', async (mode) => {
+  const persist = vi.fn();
+  const settings = new SettingsService({
+    appearance,
+    load: async () => defaults('en'),
+    persist,
+    notifications: vi.fn(),
+  });
+  await settings.initialize();
+  settings.beginEdit();
+  await settings.updateDraft({ theme: 'nightfall' });
+  face.showDigital();
+  width = 0;
+  const observe = vi.fn();
+  settings.subscribe(observe);
+  const saving = settings.save();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(document.querySelector('.timer-face-preview')).not.toBeNull();
+  observe.mockClear();
+  if (mode === 'shutdown') settings.destroy();
+  else await vi.advanceTimersByTimeAsync(2_000);
+  await saving;
+  expect(persist).not.toHaveBeenCalled();
+  if (mode === 'shutdown') {
+    expect(observe).not.toHaveBeenCalled();
+    expect(console.error).not.toHaveBeenCalled();
+  } else {
+    expect(observe).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: 'editing',
+        error: expect.objectContaining({ code: 'preview' }),
+      })
+    );
+    settings.destroy();
+  }
 });
 it('stops painting while hidden and resumes with one latest frame', async () => {
   await applyTheme('cloudlight');
@@ -286,4 +325,30 @@ it('commits a measurable preview behind a settings window while pausing ongoing 
   hidden = false;
   document.dispatchEvent(new Event('visibilitychange'));
   expect(active.render).toHaveBeenCalledExactlyOnceWith({ ...frame, progress: 0.8 });
+});
+
+it('distinguishes a pending preview from a missing dial and repairs only edited fields', async () => {
+  await applyTheme('cloudlight');
+  const saved = { theme: 'cloudlight', language: 'en' } as const;
+  const draft = { theme: 'nightfall', language: 'en' } as const;
+  const failed = vi.fn();
+  const preview = appearance.preview('theme', draft, failed);
+  expect(appearance.inspect(draft)).toMatchObject({
+    current: { theme: 'cloudlight', dial: true },
+    pending: ['theme'],
+    unapplied: ['theme'],
+  });
+  expect(await preview).toBe(true);
+  expect(failed).not.toHaveBeenCalled();
+  face.showDigital();
+  expect(appearance.inspect(draft)).toMatchObject({
+    current: { theme: 'nightfall', dial: false },
+    pending: [],
+    unapplied: ['theme'],
+  });
+  await appearance.settle(draft, draft);
+  expect(appearance.inspect(draft).current.dial).toBe(false);
+  await appearance.settle(draft, saved);
+  expect(appearance.inspect(draft).unapplied).toEqual([]);
+  expect(observed.size).toBe(1);
 });

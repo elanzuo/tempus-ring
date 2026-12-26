@@ -2,11 +2,13 @@ import type { TimerFace } from '../components/timer-face';
 import { i18n } from '../i18n';
 import type { ThemeManager } from '../services/theme-manager';
 import { RenderError } from '../types/renderer-types';
-import type {
-  Appearance,
-  AppearanceField,
-  AppearancePort,
-  AppearanceSelection,
+import {
+  APPEARANCE_FIELDS,
+  type Appearance,
+  type AppearanceField,
+  type AppearancePort,
+  type AppearanceSelection,
+  type AppearanceState,
 } from '../types/settings-types';
 import type { ThemeName } from '../types/theme-types';
 
@@ -39,9 +41,16 @@ export class AppearanceCoordinator implements AppearancePort {
     });
   }
 
-  /** Allow unrelated saved settings to retry while a resource is loading. */
-  get previewing() {
-    return [...this.previews.keys()];
+  /** Compare one committed frame with a draft or saved selection, including digital fallback. */
+  inspect(selection: AppearanceSelection): AppearanceState {
+    const current = this.current();
+    return {
+      current,
+      pending: [...this.previews.keys()],
+      unapplied: APPEARANCE_FIELDS.filter(
+        (field) => current[field] !== selection[field] || (field === 'theme' && !current.dial)
+      ),
+    };
   }
 
   /** Keep the candidate private until the caller has saved the new theme. */
@@ -159,9 +168,14 @@ export class AppearanceCoordinator implements AppearancePort {
     return task;
   }
 
-  /** Freeze the current selections before persisting a draft. */
-  async settle() {
-    return (await Promise.all(this.previews.values())).every(Boolean);
+  /** Finish pending previews and repair edited fields only. Unedited fallbacks stay temporary. */
+  async settle(draft: AppearanceSelection, saved: AppearanceSelection) {
+    const results = await Promise.all(this.previews.values());
+    if (this.closed || !results.every(Boolean)) return false;
+    for (const field of this.inspect(draft).unapplied) {
+      if (draft[field] !== saved[field]) await this.apply(field, draft);
+    }
+    return true;
   }
 
   /** Invalidate pending selections before restoring any part of the baseline. */
