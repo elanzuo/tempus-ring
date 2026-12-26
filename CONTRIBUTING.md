@@ -2,6 +2,39 @@
 
 在 [Issues](https://github.com/elanzuo/tempus-ring/issues) 中查找或提出任务。报告故障时请附平台、版本、复现步骤和预期表现。安全问题请参阅 [安全反馈](SECURITY.md)。
 
-从 main 建立分支，每次聚焦一项变更。遵循 [开发指南](AGENTS.md)，行为变更请补充测试。提交前运行 `pnpm check:all` 和 `pnpm test`，原生改动还需在 src-tauri 运行 `cargo test`。在拉取请求中说明关联任务、验证结果和未验证的平台。
+## 分支与拉取请求
+
+从最新的 `main` 创建功能分支，每个分支聚焦一项变更。**禁止在 `main` 上直接开发、提交或向其推送。** 所有变更都通过拉取请求（PR）合入 `main`。
+
+```mermaid
+flowchart TD
+    Main("最新的 main") --> Branch("创建功能分支")
+    Branch --> Develop("开发并在本地测试")
+    Develop --> Push("分批提交并推送功能分支")
+    Push --> PR("创建指向 main 的 PR")
+    PR --> Checks("运行四项 CI")
+    Checks --> CI{"是否全部通过？"}
+    CI -->|通过| Review("审查变更并处理意见")
+    Review -->|审查完成| Confirm("等待维护者明确确认合并")
+    Confirm -->|已确认| Merge("将 PR 合入 main")
+    Merge --> Sync("同步本地 main")
+    CI -->|失败| Fix("在原分支修复、复测并推送")
+    Review -->|需要修改| Fix
+    Fix --> Checks
+
+    classDef step fill:#e0f2fe,stroke:#7dd3fc,color:#075985
+    classDef decision fill:#f0f9ff,stroke:#0284c7,color:#075985
+    class Main,Branch,Develop,Push,PR,Checks,Review,Fix,Merge,Sync step
+    class CI,Confirm decision
+```
+
+## 验证与合并
+
+1. **本地验证**。遵循[开发指南](AGENTS.md#验证与提交)，行为变更请补充测试。提交前运行 `pnpm check:all` 和 `pnpm test`。原生改动还需在 `src-tauri/` 下运行 `cargo test`。
+2. **提交 PR**。推送功能分支后，在 PR 中说明关联任务、变更内容、验证结果和未验证的平台。
+3. **检查 CI**。核对 PR 最新提交的[四项 CI 任务](.github/workflows/build.yml)，覆盖 macOS Apple Silicon、macOS Intel、Linux x86_64 和 Windows x86_64。若检查失败或审查后需要修改，请推送到原功能分支，等待同一 PR 重新完成检查。
+4. **确认合并**。四项 CI 全部通过、审查意见处理完毕并获得维护者明确确认后，方可合并 PR。合并后同步本地 `main`。
+
+## 许可
 
 请确保有权提交相关内容。除非明确另有说明，提交到本项目的原创代码按 Apache License 2.0 授权。引入第三方内容时请附来源和许可。
