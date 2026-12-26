@@ -1,3 +1,4 @@
+use crate::services::locale;
 use tauri::{AppHandle, Emitter, Manager, Runtime, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 pub const MAIN_WINDOW_LABEL: &str = "main";
@@ -22,9 +23,10 @@ fn settings_url(theme: Option<&str>) -> String {
 }
 
 fn settings_title(language: &str) -> String {
-    let title = crate::services::locale::dictionary(language)["settings"]["title"]
-        .as_str()
-        .unwrap_or("Settings");
+    let title = locale::lookup(locale::dictionary(language), |data| {
+        data["settings"]["title"].as_str()
+    })
+    .unwrap_or("Settings");
     format!("{title} — Tempus Ring")
 }
 

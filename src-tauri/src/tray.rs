@@ -8,7 +8,10 @@ use tauri::{
 use crate::services::timer_state::{
     Action, Intent, TimerControl, TimerPhase, TimerStatus, TimerUpdate,
 };
-use crate::services::{locale::dictionary, TimerManager, UserPreferences};
+use crate::services::{
+    locale::{dictionary, lookup},
+    TimerManager, UserPreferences,
+};
 
 struct Controls<R: Runtime> {
     primary: MenuItem<R>,
@@ -29,13 +32,10 @@ struct Displayed {
 }
 impl Displayed {
     fn text(self, section: &str, key: &'static str) -> &'static str {
-        self.locale[section][key]
-            .as_str()
-            .or_else(|| dictionary("en")[section][key].as_str())
-            .unwrap_or_else(|| {
-                eprintln!("Missing built-in tray translation: {section}.{key}");
-                key
-            })
+        lookup(self.locale, |data| data[section][key].as_str()).unwrap_or_else(|| {
+            eprintln!("Missing built-in tray translation: {section}.{key}");
+            key
+        })
     }
 
     fn tooltip(self) -> String {

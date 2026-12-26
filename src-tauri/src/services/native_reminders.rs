@@ -57,14 +57,19 @@ impl Health {
 }
 
 fn message(locale: &str, key: &str, count: u64) -> (String, String) {
-    let data = super::locale::dictionary(locale);
-    let entry = &data["notifications"][key];
-    match (entry["title"].as_str(), entry["body"].as_str()) {
-        (Some(title), Some(body)) => (title.into(), body.replace("{sessions}", &count.to_string())),
-        _ if locale != "en" => message("en", key, count),
-        _ => ("Tempus Ring".into(), String::new()),
-    }
+    super::locale::lookup(super::locale::dictionary(locale), |data| {
+        let entry = &data["notifications"][key];
+        Some((entry["title"].as_str()?, entry["body"].as_str()?))
+    })
+    .map(|(title, body)| {
+        (
+            title.to_owned(),
+            body.replace("{sessions}", &count.to_string()),
+        )
+    })
+    .unwrap_or_else(|| ("Tempus Ring".into(), String::new()))
 }
+
 fn notify(app: &AppHandle, health: &Health, ticket: &Ticket) {
     let key = match ticket.event.phase {
         TimerPhase::Work => "workComplete",
