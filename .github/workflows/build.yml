@@ -17,18 +17,20 @@ permissions:
 
 jobs:
   build:
+    # Keep the status check names required by main's branch protection.
+    name: build (${{ matrix.platform }}, --target ${{ matrix.target }})
     strategy:
       fail-fast: false
       matrix:
         include:
           - platform: 'macos-latest'
-            args: '--target aarch64-apple-darwin'
+            target: 'aarch64-apple-darwin'
           - platform: 'macos-latest'
-            args: '--target x86_64-apple-darwin'
+            target: 'x86_64-apple-darwin'
           - platform: 'ubuntu-22.04'
-            args: '--target x86_64-unknown-linux-gnu'
+            target: 'x86_64-unknown-linux-gnu'
           - platform: 'windows-latest'
-            args: '--target x86_64-pc-windows-msvc'
+            target: 'x86_64-pc-windows-msvc'
 
     runs-on: ${{ matrix.platform }}
     env:
@@ -52,6 +54,10 @@ jobs:
         with:
           node-version: lts/*
 
+      - name: Test installer selection
+        if: runner.os == 'Linux'
+        run: node --test tests/release-installers.mjs
+
       - name: Install pnpm
         uses: pnpm/action-setup@v5
         with:
@@ -61,7 +67,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || matrix.platform == 'ubuntu-22.04' && 'x86_64-unknown-linux-gnu' || 'x86_64-pc-windows-msvc' }}
+          targets: ${{ matrix.target }}
 
       - name: Rust cache
         uses: swatinem/rust-cache@v2
@@ -82,41 +88,52 @@ jobs:
 
       - name: Build the app
         if: env.PACKAGE_APP == 'true'
-        run: pnpm tauri build ${{ matrix.args }}
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            # Sign the app before Tauri creates the DMG. No Apple credentials required.
+            export APPLE_SIGNING_IDENTITY="-"
+          fi
+          pnpm tauri build --target "${{ matrix.target }}"
 
-      - name: Upload artifacts
+      - name: Stage final installers
+        if: env.PACKAGE_APP == 'true'
+        run: node .github/scripts/stage-installers.mjs ${{ matrix.target }}
+
+      - name: Verify the app inside the DMG
+        if: env.PACKAGE_APP == 'true' && runner.os == 'macOS'
+        run: bash .github/scripts/verify-macos.sh installers/*.dmg ${{ matrix.target == 'aarch64-apple-darwin' && 'arm64' || 'x86_64' }}
+
+      - name: Upload installers
         if: env.PACKAGE_APP == 'true'
         uses: actions/upload-artifact@v6
         with:
-          name: tempus-ring-${{ matrix.platform }}-${{ matrix.args }}
-          path: |
-            src-tauri/target/*/release/bundle/
-            !src-tauri/target/*/release/bundle/**/deps/
-            !src-tauri/target/*/release/bundle/**/build/
+          name: tempus-ring-${{ matrix.target }}
+          path: installers/
+          if-no-files-found: error
 
   release:
     needs: build
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: write
     steps:
-      - name: Download all artifacts
+      - name: Download staged installers
         uses: actions/download-artifact@v7
         with:
-          path: artifacts
+          pattern: tempus-ring-*
+          merge-multiple: true
+          path: installers
 
-      - name: Display structure of downloaded files
-        run: ls -la artifacts/
-
-      - name: Create Release
-        uses: softprops/action-gh-release@v3
-        with:
-          files: |
-            artifacts/**/*.exe
-            artifacts/**/*.msi
-            artifacts/**/*.dmg
-            artifacts/**/*.deb
-            artifacts/**/*.AppImage
-          draft: false
-          prerelease: true
+      - name: Create a draft prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files=(installers/*)
+          if [[ ${#files[@]} -ne 7 ]]; then
+            echo "::error::Expected seven installers, found ${#files[@]}"
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --draft --prerelease --title "$GITHUB_REF_NAME" --notes ""
