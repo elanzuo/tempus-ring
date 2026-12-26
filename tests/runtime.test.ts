@@ -112,6 +112,7 @@ function desktop() {
         return prefs;
       case 'reminder_unavailable':
         return { sound: false, notification: false };
+      case 'set_tray_language':
       case 'save_preferences':
         return;
       default:
@@ -223,5 +224,32 @@ it('translates an existing failure banner without a new settings snapshot', asyn
     settings.destroy();
     runtime.destroy();
     i18n.activate('en');
+  }
+});
+
+it('syncs effective desktop language on preview and cancel without persisting it', async () => {
+  const { runtime, settings } = desktop();
+  await settings.initialize();
+  const host = runtime.createSettingsHost(settings, {
+    container: document.createElement('div'),
+    launcher: document.createElement('button'),
+    themeSwitcher: document.createElement('div'),
+  });
+  const languages = () =>
+    invoke.mock.calls
+      .filter(([command]) => command === 'set_tray_language')
+      .map(([, payload]) => payload.language);
+  try {
+    await vi.waitFor(() => expect(languages()).toEqual(['en']));
+    settings.beginEdit();
+    await settings.updateDraft({ language: 'ja' });
+    await vi.waitFor(() => expect(languages()).toEqual(['en', 'ja']));
+    await settings.cancel();
+    await vi.waitFor(() => expect(languages()).toEqual(['en', 'ja', 'en']));
+    expect(invoke.mock.calls.some(([name]) => name === 'save_preferences')).toBe(false);
+  } finally {
+    host.destroy();
+    settings.destroy();
+    runtime.destroy();
   }
 });

@@ -4,11 +4,6 @@ use tauri::{AppHandle, Emitter, Manager, Runtime, WebviewUrl, WebviewWindowBuild
 pub const MAIN_WINDOW_LABEL: &str = "main";
 const SETTINGS_WINDOW_CLOSED_EVENT: &str = "settings:window-closed";
 
-#[tauri::command]
-pub fn set_tray_language(app: AppHandle, language: String) -> Result<(), String> {
-    crate::tray::set_language(&app, &language)
-}
-
 fn settings_label(id: u32) -> String {
     format!("settings-{id}")
 }

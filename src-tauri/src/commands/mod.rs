@@ -1,6 +1,7 @@
 pub mod reminders;
 pub mod storage;
 pub mod timer;
+pub mod tray;
 pub mod window;
 
 pub use reminders::{reminder_unavailable, test_notification};
@@ -9,7 +10,8 @@ pub use storage::{
     save_preferences,
 };
 pub use timer::{control_timer, get_timer_state};
-pub use window::{close_settings_window, open_settings_window, set_tray_language};
+pub use tray::set_tray_language;
+pub use window::{close_settings_window, open_settings_window};
 
 /// Keep channel waits and filesystem calls off both the UI and async workers.
 async fn blocking<T: Send + 'static>(

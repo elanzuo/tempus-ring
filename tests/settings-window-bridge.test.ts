@@ -32,14 +32,13 @@ function createSnapshot(patch: Partial<SettingsSnapshot> = {}): SettingsSnapshot
   });
 }
 
-function createMemoryBus() {
+function createMemoryBus(failRegistration?: (event: string) => boolean) {
   const handlers = new Map<string, Set<(payload: unknown) => void>>();
   const emitted: Array<{ target: string; event: string; payload: unknown }> = [];
   const openWindow = vi.fn(async () => {});
   const closeWindow = vi.fn(async () => {});
 
   const transport: WindowBridgeTransport = {
-    setTrayLanguage: vi.fn(async () => {}),
     openWindow,
     closeWindow,
     async emitTo(target, event, payload) {
@@ -49,6 +48,7 @@ function createMemoryBus() {
       for (const listener of [...listeners]) listener(payload);
     },
     async listen(event, handler) {
+      if (failRegistration?.(event)) throw new Error('IPC offline');
       let listeners = handlers.get(event);
       if (!listeners) {
         listeners = new Set();
@@ -62,7 +62,9 @@ function createMemoryBus() {
     },
   };
 
-  return { transport, emitted, openWindow, closeWindow };
+  const activeListenerCount = () => [...handlers.values()].reduce((sum, set) => sum + set.size, 0);
+  const clickTray = () => transport.emitTo(MAIN_WINDOW_LABEL, SETTINGS_EVENTS.OPEN_REQUESTED, null);
+  return { transport, emitted, openWindow, closeWindow, activeListenerCount, clickTray };
 }
 
 describe('settings-window-bridge', () => {
@@ -97,13 +99,11 @@ describe('settings-window-bridge', () => {
       retryApply: vi.fn(async () => {}),
       discard: vi.fn(async () => {}),
     };
-    let permission: ReturnType<ReminderControls['getPermission']> = 'default';
+    let permission: ReturnType<ReminderControls['getPermission']> = 'unknown';
     const notifications: ReminderControls = {
       getPermission: () => permission,
-      testNotification: vi.fn(async () => {}),
-      requestPermission: vi.fn(async () => {
-        permission = 'granted';
-        return 'granted' as const;
+      testNotification: vi.fn(async () => {
+        permission = 'unavailable';
       }),
     };
 
@@ -122,8 +122,8 @@ describe('settings-window-bridge', () => {
     await client.sendReady();
 
     expect(received.length).toBeGreaterThanOrEqual(1);
-    expect(received[received.length - 1]?.permission).toBe('default');
-    expect(received.at(-1)?.sequence).toBeGreaterThan(0);
+    expect(received[received.length - 1]?.permission).toBe('unknown');
+    expect(received[received.length - 1]?.sequence).toBeGreaterThan(0);
 
     await client.sendAction({ type: 'change', patch: { theme: 'nightfall' } });
     await client.sendAction({ type: 'save' });
@@ -131,16 +131,14 @@ describe('settings-window-bridge', () => {
     await client.sendAction({ type: 'discard' });
     await client.sendAction({ type: 'cancel' });
     await client.sendAction({ type: 'testNotification' });
-    await client.sendAction({ type: 'requestPermission' });
 
     expect(settings.updateDraft).toHaveBeenCalledWith({ theme: 'nightfall' });
     expect(settings.save).toHaveBeenCalledTimes(1);
     expect(settings.retryApply).toHaveBeenCalledTimes(1);
     expect(settings.discard).toHaveBeenCalledTimes(1);
     expect(settings.cancel).toHaveBeenCalledTimes(1);
-    await vi.waitFor(() => expect(notifications.testNotification).toHaveBeenCalledTimes(2));
-    expect(notifications.requestPermission).toHaveBeenCalledTimes(1);
-    expect(received[received.length - 1]?.permission).toBe('granted');
+    expect(notifications.testNotification).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(received[received.length - 1]?.permission).toBe('unavailable'));
 
     unlisten();
     bridge.destroy();
@@ -233,46 +231,9 @@ describe('settings-window-bridge', () => {
     await vi.waitFor(() => expect(bus.closeWindow).toHaveBeenCalledOnce());
     bridge.destroy();
   });
-
-  it('restores tray language after an in-flight preview and ignores stale drafts', async () => {
-    const bus = createMemoryBus();
-    let finish!: () => void;
-    const apply = vi.fn(async (_language: string) => {});
-    apply.mockImplementationOnce(
-      () =>
-        new Promise<void>((resolve) => {
-          finish = resolve;
-        })
-    );
-    bus.transport.setTrayLanguage = apply;
-    const bridge = new MainSettingsWindowBridge({
-      settings: {
-        beginEdit: vi.fn(),
-        updateDraft: vi.fn(),
-        save: vi.fn(),
-        cancel: vi.fn(),
-        retryApply: vi.fn(),
-        discard: vi.fn(),
-      },
-      notifications: { getPermission: () => 'unknown', testNotification: vi.fn() },
-      transport: bus.transport,
-    });
-
-    const snapshot = createSnapshot();
-    bridge.render({ ...snapshot, appearance: { ...snapshot.appearance, language: 'ja' } });
-    await vi.waitFor(() => expect(apply).toHaveBeenCalledWith('ja'));
-    bridge.render({ ...snapshot, appearance: { ...snapshot.appearance, language: 'zh-TW' } });
-    bridge.render(createSnapshot({ status: 'closed', draft: null }));
-    bridge.render(createSnapshot({ status: 'closed', draft: null }));
-    expect(apply).toHaveBeenCalledOnce();
-    finish();
-    await vi.waitFor(() => expect(apply.mock.calls).toEqual([['ja'], ['en']]));
-    bridge.destroy();
-  });
 });
 
-function nativeSession() {
-  const bus = createMemoryBus();
+function nativeSession(bus = createMemoryBus()) {
   const settings = {
     beginEdit: vi.fn(),
     cancel: vi.fn(),
@@ -416,4 +377,120 @@ it('reopens recovery without a second cancel if the window closes during restora
   s.render({ canDiscard: true, error: new SettingsError('restore') });
   await vi.waitFor(() => expect(s.openWindow).toHaveBeenCalledTimes(2));
   expect(s.settings.cancel).not.toHaveBeenCalled();
+});
+
+it('retries failed window listeners through the tray alone without duplicating actions', async () => {
+  let offline = true;
+  const bus = createMemoryBus((event) => offline && event === SETTINGS_EVENTS.ACTION);
+  const s = nativeSession(bus);
+  s.settings.beginEdit.mockImplementation(() => s.render());
+  s.settings.cancel.mockImplementation(() => s.render({ draft: null, status: 'closed' }));
+  s.render();
+  await vi.waitFor(() => expect(s.settings.cancel).toHaveBeenCalledOnce());
+  expect(s.openWindow).not.toHaveBeenCalled();
+
+  await s.clickTray();
+  await vi.waitFor(() => expect(s.settings.cancel).toHaveBeenCalledTimes(2));
+  expect(s.openWindow).not.toHaveBeenCalled();
+  expect(s.activeListenerCount()).toBe(1);
+
+  offline = false;
+  await s.clickTray();
+  await vi.waitFor(() => expect(s.openWindow).toHaveBeenCalledOnce());
+  expect(s.settings.beginEdit).toHaveBeenCalledTimes(2);
+  await createSettingsWindowClient(3, s.transport).sendAction({ type: 'save' });
+  expect(s.settings.save).toHaveBeenCalledOnce();
+  s.bridge.destroy();
+  expect(s.activeListenerCount()).toBe(0);
+});
+
+it('recovers the tray subscription itself while main window requests still work', async () => {
+  vi.useFakeTimers();
+  let failures = 2;
+  const bus = createMemoryBus(
+    (event) => event === SETTINGS_EVENTS.OPEN_REQUESTED && failures-- > 0
+  );
+  const s = nativeSession(bus);
+  try {
+    s.settings.beginEdit.mockImplementation(() => s.render());
+    s.bridge.requestOpen();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(s.openWindow).toHaveBeenCalledOnce();
+    s.render({ draft: null, status: 'closed' });
+    await vi.runAllTimersAsync();
+    await s.clickTray();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(s.openWindow).toHaveBeenCalledTimes(2);
+    expect(s.settings.beginEdit).toHaveBeenCalledTimes(2);
+  } finally {
+    s.bridge.destroy();
+    vi.useRealTimers();
+  }
+  expect(s.activeListenerCount()).toBe(0);
+});
+
+it.each(['destroy', 'reopen'])('bounds tray retries across %s during an outage', async (mode) => {
+  vi.useFakeTimers();
+  let offline = true;
+  const attempt = vi.fn();
+  const bus = createMemoryBus((event) => {
+    if (event !== SETTINGS_EVENTS.OPEN_REQUESTED || !offline) return false;
+    attempt();
+    return true;
+  });
+  const s = nativeSession(bus);
+  try {
+    await vi.advanceTimersByTimeAsync(0);
+    if (mode === 'destroy') s.bridge.destroy();
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(vi.getTimerCount()).toBe(0);
+    if (mode === 'destroy') {
+      expect(attempt).toHaveBeenCalledOnce();
+      expect(s.activeListenerCount()).toBe(0);
+      return;
+    }
+    offline = false;
+    s.bridge.requestOpen();
+    s.render();
+    await vi.advanceTimersByTimeAsync(0);
+    s.render({ draft: null, status: 'closed' });
+    await s.clickTray();
+    expect(s.settings.beginEdit).toHaveBeenCalledTimes(2);
+  } finally {
+    s.bridge.destroy();
+    vi.useRealTimers();
+  }
+});
+
+it('releases late registrations without opening a window after teardown', async () => {
+  const bus = createMemoryBus();
+  const stop = vi.fn();
+  let finish!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  bus.transport.listen = async () => {
+    await gate;
+    return stop;
+  };
+  const s = nativeSession(bus);
+  s.render();
+  s.bridge.destroy();
+  finish();
+  await vi.waitFor(() => expect(stop).toHaveBeenCalledTimes(4));
+  expect(bus.openWindow).not.toHaveBeenCalled();
+});
+
+it('reports a tray registration rejection even when the bridge is already destroyed', async () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    const s = nativeSession(createMemoryBus((event) => event === SETTINGS_EVENTS.OPEN_REQUESTED));
+    s.bridge.destroy();
+    await vi.waitFor(() =>
+      expect(error).toHaveBeenCalledWith(expect.stringMatching(/tray/i), expect.any(Error))
+    );
+    expect(s.activeListenerCount()).toBe(0);
+  } finally {
+    error.mockRestore();
+  }
 });

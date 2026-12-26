@@ -7,6 +7,7 @@ import { SettingsService } from '../services/settings-service';
 import { MainSettingsWindowBridge } from '../services/settings-window-bridge';
 import { TauriTimerService } from '../services/tauri-timer-service';
 import { TimerController, TimerService } from '../services/timer-service';
+import { TrayLanguage } from '../services/tray-language';
 import { createWebDriver } from '../services/web-timer';
 import { type AppearancePort, SettingsError } from '../types/settings-types';
 import type { TimerControls } from '../types/timer-types';
@@ -59,8 +60,14 @@ function desktopRuntime(): Runtime {
   // Rust owns configuration and delivers reminders as part of the native commit.
   const timer = new TimerController((publish) => new TauriTimerService(publish));
   const notifications = new DesktopReminders();
+  const tray = new TrayLanguage();
+  let stopTray: (() => void) | undefined;
   return {
-    createSettingsHost: (settings) => new MainSettingsWindowBridge({ settings, notifications }),
+    createSettingsHost(settings) {
+      stopTray?.();
+      stopTray = settings.subscribe(({ appearance }) => tray.update(appearance.language));
+      return new MainSettingsWindowBridge({ settings, notifications });
+    },
     timer,
     createSettings(appearance) {
       const settings = new SettingsService({
@@ -76,6 +83,8 @@ function desktopRuntime(): Runtime {
       return settings;
     },
     destroy() {
+      stopTray?.();
+      tray.destroy();
       notifications.destroy();
       timer.destroy();
     },

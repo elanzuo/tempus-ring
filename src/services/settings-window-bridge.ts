@@ -13,6 +13,7 @@ import type { ThemeName } from '../types/theme-types';
 import type { SettingsService } from './settings-service';
 
 export const MAIN_WINDOW_LABEL = 'main';
+const TRAY_RETRY_DELAYS_MS = [250, 1_000, 4_000, 15_000, 30_000];
 function windowLabel(id: number) {
   return `settings-${id}`;
 }
@@ -52,11 +53,9 @@ export type SettingsWindowAction =
   | { type: 'cancel' }
   | { type: 'retry' }
   | { type: 'discard' }
-  | { type: 'testNotification' }
-  | { type: 'requestPermission' };
+  | { type: 'testNotification' };
 
 export interface WindowBridgeTransport {
-  setTrayLanguage(language: string): Promise<void>;
   openWindow(id: number, theme: ThemeName, language: string, focusOnly: boolean): Promise<void>;
   closeWindow(id: number): Promise<void>;
   emitTo<T>(target: string, event: string, payload: T): Promise<void>;
@@ -107,13 +106,27 @@ export function deserializeSettingsSnapshot(
  */
 function createTauriTransport(listenLabel: string): WindowBridgeTransport {
   return {
-    setTrayLanguage: (language) => invoke<void>('set_tray_language', { language }),
     openWindow: (id, theme, language, focusOnly) =>
       invoke<void>('open_settings_window', { id, theme, language, focusOnly }),
     closeWindow: (id) => invoke<void>('close_settings_window', { id }),
     emitTo: (target, event, payload) => emitTo(target, event, payload),
-    listen: (event, handler) =>
-      listen(event, (message) => handler(message.payload as never), { target: listenLabel }),
+    async listen<T>(event: string, handler: (payload: T) => void) {
+      // Tauri can retain the callback when registration rejects without an unlisten handle.
+      let forward: typeof handler | undefined = handler;
+      try {
+        const unlisten = await listen<T>(event, (message) => forward?.(message.payload), {
+          target: listenLabel,
+        });
+        return () => {
+          // Retire the handler before SDK cleanup can fail or deliver a late event.
+          forward = undefined;
+          return unlisten();
+        };
+      } catch (error) {
+        forward = undefined;
+        throw error;
+      }
+    },
   };
 }
 
@@ -122,7 +135,7 @@ export interface MainSettingsBridgeConfig {
     SettingsService,
     'beginEdit' | 'updateDraft' | 'save' | 'cancel' | 'retryApply' | 'discard'
   >;
-  notifications: ReminderControls;
+  notifications: Pick<ReminderControls, 'getPermission' | 'testNotification'>;
   transport?: WindowBridgeTransport;
 }
 
@@ -130,48 +143,88 @@ export interface MainSettingsBridgeConfig {
 export class MainSettingsWindowBridge {
   private readonly transport: WindowBridgeTransport;
   private readonly unlisteners: UnlistenFn[] = [];
-  private readonly ready: Promise<void>;
+  private trayRetry: ReturnType<typeof setTimeout> | 'exhausted' | undefined;
+  private ready: Promise<boolean> | undefined;
   private latest: SettingsSnapshot | null = null;
   private destroyed = false;
   private sequence = 0;
   private nextId = 0;
-  private activeId: number | null = null;
-  private pendingClose = false;
-  private trayUpdate = Promise.resolve();
-  private trayLanguage: string | undefined;
   private transition = Promise.resolve();
+  private session: 'closed' | 'closing' | { id: number } = 'closed';
+
+  private get activeId() {
+    return typeof this.session === 'object' ? this.session.id : null;
+  }
 
   constructor(private readonly config: MainSettingsBridgeConfig) {
     this.transport = config.transport ?? createTauriTransport(MAIN_WINDOW_LABEL);
-    this.ready = this.bindListeners().catch((error) => {
-      console.error('Failed to bind main settings window listeners', error);
-    });
+    void this.listenForTrayOpen();
+    this.ready = this.bindListeners();
   }
 
-  private async bindListeners(): Promise<void> {
-    const registrations = await Promise.all([
-      this.transport.listen<number>(SETTINGS_EVENTS.READY, (id) => {
+  // The tray must still be able to start a new edit after window listener setup fails.
+  private async listenForTrayOpen(attempt = 0): Promise<void> {
+    this.trayRetry = undefined;
+    try {
+      const stop = await this.transport.listen(SETTINGS_EVENTS.OPEN_REQUESTED, () =>
+        this.requestOpen()
+      );
+      if (this.destroyed) await this.release([stop]);
+      else this.unlisteners.push(stop);
+    } catch (error) {
+      console.error('Failed to listen for tray settings requests', error);
+      if (this.destroyed) return;
+      const delay = TRAY_RETRY_DELAYS_MS[attempt];
+      this.trayRetry =
+        delay === undefined
+          ? 'exhausted'
+          : setTimeout(() => void this.listenForTrayOpen(attempt + 1), delay);
+    }
+  }
+
+  private async bindListeners(): Promise<boolean> {
+    // Include synchronous registration errors in the same cleanup path.
+    const listen = async <T>(event: string, handler: (payload: T) => void) =>
+      this.transport.listen(event, handler);
+    const registrations = await Promise.allSettled([
+      listen<number>(SETTINGS_EVENTS.READY, (id) => {
         if (this.latest && id === this.activeId) void this.emitState(this.latest);
       }),
-      this.transport.listen<{ id: number; action: SettingsWindowAction }>(
+      listen<{ id: number; action: SettingsWindowAction }>(
         SETTINGS_EVENTS.ACTION,
         ({ id, action }) => {
           if (id === this.activeId) void this.handleAction(action);
         }
       ),
-      this.transport.listen<number>(SETTINGS_EVENTS.WINDOW_CLOSED, (id) => {
+      listen<number>(SETTINGS_EVENTS.WINDOW_CLOSED, (id) => {
         if (id === this.activeId) this.windowLost();
-      }),
-      this.transport.listen<null>(SETTINGS_EVENTS.OPEN_REQUESTED, () => {
-        this.requestOpen();
       }),
     ]);
 
-    if (this.destroyed) {
-      for (const unlisten of registrations) unlisten();
-      return;
+    const stops: UnlistenFn[] = [];
+    for (const result of registrations) {
+      if (result.status === 'fulfilled') stops.push(result.value);
+      else console.error('Failed to bind settings window listener', result.reason);
     }
-    this.unlisteners.push(...registrations);
+    if (this.destroyed || stops.length !== registrations.length) {
+      await this.release(stops);
+      this.ready = undefined;
+      return false;
+    }
+    this.unlisteners.push(...stops);
+    return true;
+  }
+
+  private async release(stops: UnlistenFn[]) {
+    await Promise.all(
+      stops.map(async (stop) => {
+        try {
+          await stop();
+        } catch (error) {
+          console.error('Failed to detach settings window listener', error);
+        }
+      })
+    );
   }
 
   private async handleAction(action: SettingsWindowAction): Promise<void> {
@@ -201,22 +254,12 @@ export class MainSettingsWindowBridge {
         }
         if (this.latest) await this.emitState(this.latest);
         break;
-      case 'requestPermission':
-        try {
-          const permission = await notifications.requestPermission?.();
-          if (permission === 'granted') await notifications.testNotification();
-        } catch (error) {
-          console.error('Permission request failed from settings window', error);
-        }
-        if (this.latest) await this.emitState(this.latest);
-        break;
     }
   }
 
   private windowLost() {
-    this.activeId = null;
     // A restore already in progress is itself the close attempt.
-    this.pendingClose = this.latest?.status !== 'restoring';
+    this.session = this.latest?.status === 'restoring' ? 'closed' : 'closing';
     this.finishPendingClose();
   }
 
@@ -224,14 +267,14 @@ export class MainSettingsWindowBridge {
   private finishPendingClose() {
     const state = this.latest;
     if (
-      !this.pendingClose ||
+      this.session !== 'closing' ||
       this.destroyed ||
       !state?.draft ||
       state.busy ||
       state.retrying.length
     )
       return;
-    this.pendingClose = false;
+    this.session = 'closed';
     void this.config.settings.cancel();
   }
 
@@ -244,31 +287,18 @@ export class MainSettingsWindowBridge {
 
   /** Own native window transitions separately from state refreshes. */
   render(snapshot: SettingsSnapshot) {
+    if (this.destroyed) return;
     const wasOpen = !!this.latest?.draft;
     this.publish(snapshot);
-    const { language } = snapshot.appearance;
-    if (this.trayLanguage !== language) {
-      this.trayLanguage = language;
-      this.trayUpdate = this.trayUpdate
-        .then(async () => {
-          if (this.destroyed || this.trayLanguage !== language) return;
-          await this.transport.setTrayLanguage(language);
-        })
-        .catch((error) => {
-          if (this.trayLanguage === language) this.trayLanguage = undefined;
-          console.error('Failed to localize tray', error);
-        });
-    }
     if (!snapshot.draft) {
-      this.pendingClose = false;
       const id = this.activeId;
-      this.activeId = null;
+      this.session = 'closed';
       if (id !== null) {
         this.transition = this.transition
           .then(() => this.transport.closeWindow(id))
           .catch((error) => console.error('Failed to close settings window', error));
       }
-    } else if (this.pendingClose) {
+    } else if (this.session === 'closing') {
       // canDiscard survives retries and failed saves until the draft is closed.
       this.finishPendingClose();
     } else if (!wasOpen || (snapshot.canDiscard && !snapshot.busy && this.activeId === null)) {
@@ -277,22 +307,26 @@ export class MainSettingsWindowBridge {
   }
 
   private showWindow() {
-    this.pendingClose = false;
     const focusing = this.activeId !== null;
     const id = this.activeId ?? ++this.nextId;
-    this.activeId = id;
-    this.transition = this.transition.then(async () => {
-      await this.ready;
-      if (this.destroyed || this.activeId !== id || !this.latest?.draft) return;
-      const { theme, language } = this.latest.appearance;
-      try {
-        await this.transport.openWindow(id, theme, language, focusing);
-        if (this.activeId === id && this.latest.draft) await this.emitState(this.latest);
-      } catch (error) {
-        console.error('Failed to open settings window', error);
-        if (!focusing) await this.recoverFailedOpen(id);
-      }
-    });
+    this.session = { id };
+    this.transition = this.transition.then(() => this.open(id, focusing));
+  }
+
+  private async open(id: number, focusing: boolean) {
+    if (this.destroyed || this.activeId !== id) return;
+    if (this.trayRetry === 'exhausted') void this.listenForTrayOpen();
+    this.ready ??= this.bindListeners();
+    if (!(await this.ready)) return this.recoverFailedOpen(id);
+    if (this.destroyed || this.activeId !== id || !this.latest?.draft) return;
+    const { theme, language } = this.latest.appearance;
+    try {
+      await this.transport.openWindow(id, theme, language, focusing);
+      if (this.activeId === id && this.latest.draft) await this.emitState(this.latest);
+    } catch (error) {
+      console.error('Failed to open settings window', error);
+      if (!focusing) await this.recoverFailedOpen(id);
+    }
   }
 
   private async recoverFailedOpen(id: number) {
@@ -302,7 +336,7 @@ export class MainSettingsWindowBridge {
       return;
     }
     // Restoration and reopening the recovery UI both failed. Exit without persisting.
-    this.activeId = null;
+    this.session = 'closed';
     await this.config.settings.discard();
   }
 
@@ -332,8 +366,8 @@ export class MainSettingsWindowBridge {
   /** Unsubscribe from all Tauri window events. */
   destroy(): void {
     this.destroyed = true;
-    for (const unlisten of this.unlisteners) unlisten();
-    this.unlisteners.length = 0;
+    if (this.trayRetry !== 'exhausted') clearTimeout(this.trayRetry);
+    void this.release(this.unlisteners.splice(0));
   }
 }
 
