@@ -70,7 +70,7 @@ pnpm tauri:build
 
 The frontend is organized into types, services, factories, and components. Theme styles live in `src/styles/` and translations in `src/i18n/locales/`. The Rust commands, native services, and system tray code live in `src-tauri/src/`.
 
-For more details, see [Timer configuration](docs/timer-configuration.md), the [Glossary](GLOSSARY.md), the [Contributing guide](CONTRIBUTING.md), and [Reporting security issues](SECURITY.md). These documents are in Simplified Chinese.
+For more details, see the [Roadmap](ROADMAP.md), [Timer configuration](docs/timer-configuration.md), the [Glossary](GLOSSARY.md), the [Contributing guide](CONTRIBUTING.md), and [Reporting security issues](SECURITY.md). These documents are in Simplified Chinese.
 
 ## License
 
