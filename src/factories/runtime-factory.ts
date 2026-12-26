@@ -6,28 +6,16 @@ import { desktopPreferences, PreferenceStore, webPreferences } from '../services
 import { SettingsService } from '../services/settings-service';
 import { MainSettingsWindowBridge } from '../services/settings-window-bridge';
 import { TauriTimerService } from '../services/tauri-timer-service';
-import { TIMER_FIELDS } from '../services/timer-config';
 import { TimerController, TimerService } from '../services/timer-service';
 import { createWebDriver } from '../services/web-timer';
-import { type AppearancePort, SettingsError, type UserPreferences } from '../types/settings-types';
-import type { TimerConfig, TimerControls } from '../types/timer-types';
+import { type AppearancePort, SettingsError } from '../types/settings-types';
+import type { TimerControls } from '../types/timer-types';
 
 interface Runtime {
   timer: TimerControls & Pick<TimerService, 'init'>;
   createSettingsHost(settings: SettingsService, elements: EditorElements): SettingsHost;
   createSettings(appearance: AppearancePort): SettingsService;
   destroy(): void;
-}
-
-function timerConfig(value: UserPreferences): TimerConfig {
-  return {
-    workDuration: value.workDuration,
-    shortBreakDuration: value.shortBreakDuration,
-    longBreakDuration: value.longBreakDuration,
-    sessionsUntilLongBreak: value.sessionsUntilLongBreak,
-    autoStartBreaks: value.autoStartBreaks,
-    autoStartPomodoros: value.autoStartPomodoros,
-  };
 }
 
 function webRuntime(): Runtime {
@@ -52,12 +40,7 @@ function webRuntime(): Runtime {
           await timer.refresh();
           await storage.savePreferences(value);
         },
-        async timer(value) {
-          const config = timerConfig(value);
-          const current = timer.getConfig();
-          if (TIMER_FIELDS.some((key) => current[key] !== config[key]))
-            await timer.updateConfig(config);
-        },
+        timer: (value) => timer.updateConfig(value),
         notifications(value) {
           if (!notifications.configure(value))
             throw new SettingsError('apply', 'Audio unavailable');

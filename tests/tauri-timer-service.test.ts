@@ -50,9 +50,8 @@ describe('Tauri clock delivery', () => {
     invoke.mockResolvedValueOnce(work);
   });
   it('keeps the latest tray state when command replies or notifications arrive late', async () => {
-    const paint = vi.fn(),
-      completed = vi.fn();
-    const timer = new TauriTimerService(paint, completed);
+    const paint = vi.fn();
+    const timer = new TauriTimerService(paint);
     await timer.init();
     const running: Update = {
       revision: 4,
@@ -74,35 +73,34 @@ describe('Tauri clock delivery', () => {
     receive({ payload: rest });
     expect(paint).toHaveBeenCalledTimes(2);
     expect(paint).toHaveBeenLastCalledWith(running.snapshot, running.control);
-    expect(completed).toHaveBeenCalledExactlyOnceWith(rest.completion);
     timer.destroy();
     receive({ payload: { ...rest, revision: 5 } });
     expect(paint).toHaveBeenCalledTimes(2);
     expect(unlisten).toHaveBeenCalledOnce();
   });
   it('reconciles a stale reply once even when the same completion is broadcast', async () => {
-    const paint = vi.fn(),
-      completed = vi.fn();
-    const timer = new TauriTimerService(paint, completed);
+    const paint = vi.fn();
+    const timer = new TauriTimerService(paint);
     await timer.init();
     const reply = { ...rest, outcome: 'stale' as const };
     const target = { periodId: 1, controlVersion: 1 };
     invoke.mockResolvedValueOnce(reply);
     expect(await timer.execute('reset', target)).toBe('stale');
     expect(invoke).toHaveBeenLastCalledWith('control_timer', { intent: 'reset', target });
+    expect(paint).toHaveBeenLastCalledWith(rest.snapshot, rest.control);
     receive({ payload: reply });
     expect(paint).toHaveBeenCalledTimes(2);
-    expect(completed).toHaveBeenCalledExactlyOnceWith(rest.completion);
     timer.destroy();
   });
-  it('paints the authoritative new period before notifying completion', async () => {
-    const paint = vi.fn(),
-      completed = vi.fn();
-    const timer = new TauriTimerService(paint, completed);
+  it('publishes a natural handoff once even if the native event is repeated', async () => {
+    const paint = vi.fn();
+    const timer = new TauriTimerService(paint);
     await timer.init();
     receive({ payload: rest });
     expect(paint).toHaveBeenLastCalledWith(rest.snapshot, rest.control);
-    expect(paint.mock.invocationCallOrder[1]).toBeLessThan(completed.mock.invocationCallOrder[0]);
+    receive({ payload: rest });
+    expect(paint).toHaveBeenCalledTimes(2);
+    expect(invoke).toHaveBeenCalledOnce();
     timer.destroy();
   });
 });

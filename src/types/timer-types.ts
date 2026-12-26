@@ -64,13 +64,3 @@ export interface TimerDriver {
   execute(intent: TimerIntent, target: TimerControl): Promise<TimerOutcome>;
   destroy(): void;
 }
-
-export interface ConfigurableTimerDriver extends TimerDriver {
-  configure(config: TimerConfig): Promise<void>;
-}
-
-export type TimerDriverFactory = (
-  config: TimerConfig,
-  publish: PublishTimer,
-  complete: (event: TimerCompletion) => void
-) => ConfigurableTimerDriver;

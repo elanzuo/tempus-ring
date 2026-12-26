@@ -1,16 +1,15 @@
 import type {
-  ConfigurableTimerDriver,
   PublishTimer,
   TimerCompletion,
   TimerConfig,
   TimerControl,
   TimerControls,
   TimerDriver,
-  TimerDriverFactory,
   TimerSnapshot,
 } from '../types/timer-types';
 import { initialSnapshot } from './timer-clock';
 import { DEFAULT_TIMER_CONFIG, mergeTimerConfig } from './timer-config';
+import type { createWebDriver, WebTimer } from './web-timer';
 
 type Listener<T> = (value: T) => void;
 
@@ -83,34 +82,25 @@ export class TimerController<D extends TimerDriver> implements TimerControls {
 }
 
 /** Only a local clock accepts live configuration and owns completion subscribers. */
-export class TimerService extends TimerController<ConfigurableTimerDriver> {
-  private config: TimerConfig;
+export class TimerService extends TimerController<WebTimer> {
   private readonly completions: Set<Listener<TimerCompletion>>;
 
-  constructor(createDriver: TimerDriverFactory, config: Partial<TimerConfig> = {}) {
+  constructor(createDriver: typeof createWebDriver, config: Partial<TimerConfig> = {}) {
     const initial = mergeTimerConfig(DEFAULT_TIMER_CONFIG, config);
     const listeners = new Set<Listener<TimerCompletion>>();
     super(
       (publish) => createDriver(initial, publish, (event) => notify(listeners, event)),
       initial
     );
-    this.config = initial;
     this.completions = listeners;
   }
   /** Settings show future defaults even during a locked period. */
   getConfig() {
-    return { ...this.config };
+    return this.driver.getConfig();
   }
-  /** Keep prior values for invalid patch fields and roll back if the driver rejects the update. */
-  async updateConfig(patch: Partial<TimerConfig>) {
-    const previous = this.config;
-    this.config = mergeTimerConfig(previous, patch);
-    try {
-      await this.driver.configure(this.config);
-    } catch (error) {
-      this.config = previous;
-      throw error;
-    }
+  /** Merge patches against the clock's last accepted values, never an in-flight update. */
+  updateConfig(patch: Partial<TimerConfig>) {
+    return this.driver.configure(mergeTimerConfig(this.getConfig(), patch));
   }
   /** Only new natural completions trigger side effects. */
   onComplete(listener: Listener<TimerCompletion>) {
