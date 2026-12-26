@@ -4,6 +4,10 @@
 
 Tempus Ring 是一款基于 Tauri 2 和 TypeScript 的跨平台桌面番茄钟。模拟表盘用 100 格刻度显示计时进度，配合数字倒计时和工作轮次提示。
 
+<p align="center">
+  <img src="./docs/assets/demo.gif" alt="在 macOS 版 Tempus Ring 的独立设置窗口中将专注时长设为 1 分钟，并在计时过程中切换主题" width="800">
+</p>
+
 - 自定义专注、短休息和长休息时长，设置是否自动进入下一阶段。
 - 在云光、霞光环和夜幕三种主题间切换。
 - 支持系统托盘、阶段结束提醒和提示音。

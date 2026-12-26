@@ -4,6 +4,10 @@
 
 Tempus Ring is a cross-platform desktop Pomodoro timer built with Tauri 2 and TypeScript. A dial with 100 tick marks shows your progress, and a digital countdown shows the time left. A row of dots tracks your work sessions in the current cycle.
 
+<p align="center">
+  <img src="./docs/assets/demo.gif" alt="Setting a one-minute work session in Tempus Ring on macOS and switching themes while the timer runs" width="800">
+</p>
+
 - Set the duration of work sessions, short breaks, and long breaks. Choose whether to start the next session or break automatically.
 - Choose from three themes — Cloudlight, Afterglow, and Nightfall.
 - Control the timer from the system tray and enable notifications and sound alerts for the end of each session or break.
