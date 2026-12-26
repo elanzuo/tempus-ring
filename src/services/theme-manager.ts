@@ -16,37 +16,16 @@ export class ThemeManager {
   private themes: Record<ThemeName, ThemeDefinition> = {
     [THEME_NAMES.CLOUDLIGHT]: {
       name: THEME_NAMES.CLOUDLIGHT,
-      cssVariables: {
-        '--primary-color': '#18181b',
-        '--secondary-color': '#94a3b8',
-        '--background-color': '#f1f3f6',
-        '--text-color': '#18181b',
-        '--accent-color': '#e53935',
-      },
       styleSheet: new URL('../styles/themes/cloudlight.css', import.meta.url).href,
     },
 
     [THEME_NAMES.DAWN_DUSK]: {
       name: THEME_NAMES.DAWN_DUSK,
-      cssVariables: {
-        '--primary-color': '#5f5686',
-        '--secondary-color': '#ad6480',
-        '--background-color': '#f4f1f3',
-        '--text-color': '#342d45',
-        '--accent-color': '#d47353',
-      },
       styleSheet: new URL('../styles/themes/dawn-dusk.css', import.meta.url).href,
     },
 
     [THEME_NAMES.NIGHTFALL]: {
       name: THEME_NAMES.NIGHTFALL,
-      cssVariables: {
-        '--primary-color': '#6366f1',
-        '--secondary-color': '#8b5cf6',
-        '--background-color': '#0f172a',
-        '--text-color': '#f8fafc',
-        '--accent-color': '#a855f7',
-      },
       styleSheet: new URL('../styles/themes/nightfall.css', import.meta.url).href,
     },
   };
@@ -89,15 +68,12 @@ export class ThemeManager {
     const from = this.currentTheme;
     const root = document.documentElement;
     const oldClass = root.className;
-    const oldStyle = root.style.cssText;
     try {
-      this.applyCSSVariables(this.themes[name].cssVariables);
       root.classList.remove(...this.getThemeNames().map((theme) => `theme-${theme}`));
       root.classList.add(`theme-${name}`);
       this.currentTheme = name;
     } catch (cause) {
       root.className = oldClass;
-      root.style.cssText = oldStyle;
       this.currentTheme = from;
       throw new RenderError('Theme commit failed', cause);
     }
@@ -130,14 +106,6 @@ export class ThemeManager {
 
   hasTheme(themeName: string): themeName is ThemeName {
     return this.getThemeNames().some((name) => name === themeName);
-  }
-
-  private applyCSSVariables(variables: Record<string, string>): void {
-    const root = document.documentElement;
-
-    for (const [property, value] of Object.entries(variables)) {
-      root.style.setProperty(property, value);
-    }
   }
 
   destroy(): void {

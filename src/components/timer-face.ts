@@ -46,8 +46,6 @@ export class TimerFace {
     stage.className = `timer-face-preview theme-${theme.name}`;
     stage.inert = true;
     stage.setAttribute('aria-hidden', 'true');
-    for (const [key, value] of Object.entries(theme.cssVariables))
-      stage.style.setProperty(key, value);
     const node = document.createElement('div');
     node.className = 'timer-container';
     stage.append(node);

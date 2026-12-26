@@ -1,13 +1,16 @@
 import { expect, test } from '@playwright/test';
 
+// Keep the window at the ready handshake without a native main process.
+function mockWindowTransport() {
+  Object.assign(window, {
+    __TAURI_EVENT_PLUGIN_INTERNALS__: { unregisterListener: () => {} },
+    __TAURI_INTERNALS__: { transformCallback: () => 1, invoke: async () => 1 },
+  });
+}
+
 test('dedicated settings loads its own layout without mounting the timer', async ({ page }) => {
   await page.setViewportSize({ width: 540, height: 460 });
-  await page.addInitScript(() => {
-    // Keep the window at the ready handshake without a native main process.
-    Object.assign(window, {
-      __TAURI_INTERNALS__: { transformCallback: () => 1, invoke: async () => 1 },
-    });
-  });
+  await page.addInitScript(mockWindowTransport);
   const dialStyles: string[] = [];
   page.on('request', (request) => {
     if (/\/themes\/.*\.css/.test(request.url())) dialStyles.push(request.url());
@@ -88,4 +91,34 @@ test('compact main window resolves layout tokens and owns its feedback banner', 
   });
   expect(missing).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(350);
+});
+
+test('all theme palettes agree across the timer and dedicated settings window', async ({
+  page,
+  context,
+}) => {
+  const settings = await context.newPage();
+  await settings.addInitScript(mockWindowTransport);
+  const palette = (target: typeof page) =>
+    target.locator('html').evaluate((root) => {
+      const style = getComputedStyle(root);
+      return [
+        '--background-color',
+        '--text-color',
+        '--primary-color',
+        '--secondary-color',
+        '--accent-color',
+      ].map((key) => style.getPropertyValue(key).trim());
+    });
+  await page.goto('/');
+  for (const theme of ['cloudlight', 'dawn-dusk', 'nightfall']) {
+    await page.bringToFront();
+    if (theme !== 'cloudlight') await page.click('.button--theme');
+    await expect(page.locator('html')).toHaveClass('theme-' + theme);
+    await settings.goto('/?window=settings&theme=' + theme);
+    await expect(settings.locator('.settings-window-shell')).toBeVisible();
+    const shared = await palette(settings);
+    expect(shared.every(Boolean)).toBe(true);
+    expect(await palette(page)).toEqual(shared);
+  }
 });
