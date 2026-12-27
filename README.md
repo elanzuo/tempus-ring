@@ -42,6 +42,18 @@ Open a terminal in the download folder and run only the commands for the package
 
 You can also build Tempus Ring from source for free. A paid Mac App Store edition is planned for easier installation and updates.
 
+## App updates and macOS windows in the upcoming v0.1.2
+
+The downloads above are still **v0.1.1**. Once v0.1.2 is published, install it manually to get the updater.
+
+Open **Settings → About** to check for updates. Daily checks and automatic downloads are on by default. You can turn either off there. These options take effect immediately. Checking GitHub Releases requires an internet connection. The timer works offline.
+
+- **Preview** (default) includes pre-releases and stable releases. **Stable** includes only stable releases.
+- The macOS, Windows and Linux AppImage release builds verify downloaded updates and ask before installing. Save or discard any settings edits first. If a timer is running or paused, finish or reset it before choosing **Install and restart**.
+- For Linux DEB or RPM packages and builds without the update public key, follow the release link to download the new package manually.
+
+On macOS, the red close button hides the timer and keeps it running. Click the Dock icon to bring back a hidden or minimized window. Click the menu bar icon to toggle the window, or choose **Quit Tempus Ring** from its menu to exit.
+
 ## Local development
 
 Install Node.js, pnpm, Rust, and the [Tauri 2 prerequisites for your platform](https://v2.tauri.app/start/prerequisites/). Then run the following commands.

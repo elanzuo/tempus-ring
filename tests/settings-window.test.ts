@@ -37,10 +37,11 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-async function start() {
+async function start(reveal = async () => {}) {
   document.body.innerHTML = '<div id="app"></div>';
   let push!: (payload: SettingsWindowStatePayload) => void;
   app = new SettingsWindowApp({
+    reveal,
     sendReady: async () => {},
     sendAction: async () => {},
     onState: async (cb) => {
@@ -102,4 +103,20 @@ it('does not restore an older language or draft after a slow translation respons
   expect(i18n.getCurrentLocale()).toBe('en');
   expect(document.querySelector<HTMLInputElement>('#work-duration')?.value).toBe('40');
   expect(document.title).toBe('Settings — Tempus Ring');
+});
+
+it('reveals the settings window once with the first committed theme and draft', async () => {
+  const shown: Array<string | undefined> = [];
+  const push = await start(async () => {
+    shown.push(document.querySelector<HTMLSelectElement>('#theme-select')?.value);
+  });
+  expect(shown).toEqual([]);
+  push(state('cloudlight', 1));
+  push(state('nightfall', 2));
+  await vi.waitFor(() => expect(shown).toEqual(['nightfall']));
+  push(state('dawn-dusk', 3));
+  await vi.waitFor(() =>
+    expect(document.querySelector<HTMLSelectElement>('#theme-select')?.value).toBe('dawn-dusk')
+  );
+  expect(shown).toEqual(['nightfall']);
 });

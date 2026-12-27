@@ -50,3 +50,51 @@ guard !app.isTerminated, hasTrayIcon(), !mainWindowIsVisible() else {
     exit(1)
 }
 print("PASS: main window hidden, process and tray alive")
+
+// Resolve by bundle path so a separately installed build cannot receive the click.
+guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first,
+      let lists = attribute(AXUIElementCreateApplication(dock.processIdentifier), "AXChildren") as? [AXUIElement],
+      let list = lists.first,
+      let items = attribute(list, "AXChildren") as? [AXUIElement],
+      let bundle = app.bundleURL?.resolvingSymlinksInPath(),
+      let icon = items.first(where: {
+          (attribute($0, "AXURL") as? URL)?.resolvingSymlinksInPath() == bundle
+      }) else {
+    print("Cannot identify the test instance in the Dock")
+    exit(1)
+}
+
+@discardableResult
+func clickDock(_ scenario: String) -> AXUIElement {
+    guard AXUIElementPerformAction(icon, kAXPressAction as CFString) == .success else {
+        print("Cannot press Dock icon")
+        exit(1)
+    }
+    // Pump activation notifications and reacquire AX references invalidated by hiding.
+    RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
+    guard !app.isTerminated, app.isActive, mainWindowIsVisible(),
+          let windows = attribute(process, kAXWindowsAttribute) as? [AXUIElement],
+          windows.count == 1, let main = windows.first,
+          attribute(main, kAXTitleAttribute) as? String == "Tempus Ring",
+          attribute(main, kAXMinimizedAttribute) as? Bool == false,
+          attribute(main, kAXMainAttribute) as? Bool == true else {
+        print("FAIL: Dock did not restore and focus the timer window from \(scenario)")
+        exit(1)
+    }
+    print("PASS: Dock restored the timer window from \(scenario)")
+    return main
+}
+
+let restored = clickDock("hidden")
+guard let minimize = attribute(restored, kAXMinimizeButtonAttribute),
+      AXUIElementPerformAction(minimize as! AXUIElement, kAXPressAction as CFString) == .success else {
+    print("Cannot minimize the test window")
+    exit(1)
+}
+Thread.sleep(forTimeInterval: 1)
+guard attribute(restored, kAXMinimizedAttribute) as? Bool == true else {
+    print("Expected a minimized window")
+    exit(1)
+}
+clickDock("minimized")
+clickDock("visible")

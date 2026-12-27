@@ -2,6 +2,7 @@ use super::timer_state::{Action, Clock, TimerConfig, TimerUpdate};
 use super::{
     completion_reminder::CompletionReminder, storage::PreparedPreferences, UserPreferences,
 };
+use std::sync::{Arc, RwLock};
 use std::{
     sync::mpsc::{self, RecvTimeoutError, Sender},
     thread,
@@ -29,7 +30,7 @@ impl From<&UserPreferences> for TimerConfig {
 }
 
 #[derive(Clone)]
-pub struct TimerManager(Sender<Request>);
+pub struct TimerManager(Sender<Request>, Arc<RwLock<()>>);
 
 impl TimerManager {
     /// The clock keeps running without a window, polling or an active JS event loop.
@@ -76,7 +77,7 @@ impl TimerManager {
                     }
                 }
             })?;
-        Ok(Self(tx))
+        Ok(Self(tx, Default::default()))
     }
 
     /// Serialize tray and window input with deadline transitions.
@@ -86,7 +87,24 @@ impl TimerManager {
     pub fn commit(&self, write: PreparedPreferences) -> Result<(), String> {
         self.request(Operation::Commit(write)).map(drop)
     }
+    /// Reserve the idle clock until replacement finishes or the installer fails.
+    pub fn while_idle(&self, install: impl FnOnce() -> Result<(), String>) -> Result<(), String> {
+        let _guard = self.1.try_write().map_err(|_| "busy")?;
+        if self
+            .dispatch(Operation::Timer(Action::Read))?
+            .snapshot
+            .status
+            != super::timer_state::TimerStatus::Waiting
+        {
+            return Err("busy".into());
+        }
+        install()
+    }
     fn request(&self, action: Operation) -> Reply {
+        let _guard = self.1.try_read().map_err(|_| "Installing update")?;
+        self.dispatch(action)
+    }
+    fn dispatch(&self, action: Operation) -> Reply {
         let (tx, rx) = mpsc::channel();
         self.0
             .send((action, tx))
@@ -253,4 +271,28 @@ mod tests {
             .unwrap();
         assert_eq!(rx.recv_timeout(Duration::from_secs(2)).unwrap(), 2);
     }
+}
+
+#[test]
+fn installation_requires_idle_and_blocks_new_starts() {
+    use super::timer_state::{Intent, TimerControl};
+    let timer = TimerManager::desktop(
+        UserPreferences::default(),
+        CompletionReminder::new(|_| {}, |_| {}).unwrap(),
+        |_| {},
+    )
+    .unwrap();
+    let start = || timer.send(Action::Control(Intent::Start, TimerControl::INITIAL));
+    timer
+        .while_idle(|| {
+            assert!(start().is_err());
+            Ok(())
+        })
+        .unwrap();
+    let running = start().unwrap();
+    assert!(timer.while_idle(|| Ok(())).is_err());
+    timer
+        .send(Action::Control(Intent::Pause, running.control))
+        .unwrap();
+    assert!(timer.while_idle(|| Ok(())).is_err());
 }

@@ -5,6 +5,7 @@ use tauri::{
     App, AppHandle, Emitter, Manager, Runtime,
 };
 
+use crate::commands::window::{restore_main, MAIN_WINDOW_LABEL};
 use crate::services::timer_state::{
     Action, Intent, TimerControl, TimerPhase, TimerStatus, TimerUpdate,
 };
@@ -222,7 +223,7 @@ fn should_hide(visible: bool, minimized: bool) -> bool {
 }
 
 fn toggle_window<R: Runtime>(app: &AppHandle<R>) {
-    let Some(window) = app.get_webview_window("main") else {
+    let Some(window) = app.get_webview_window(MAIN_WINDOW_LABEL) else {
         eprintln!("Main window unavailable");
         return;
     };
@@ -230,9 +231,7 @@ fn toggle_window<R: Runtime>(app: &AppHandle<R>) {
         if should_hide(visible, window.is_minimized()?) {
             window.hide()
         } else {
-            window.unminimize()?;
-            window.show()?;
-            window.set_focus()
+            restore_main(&window)
         }
     });
     if let Err(e) = result {

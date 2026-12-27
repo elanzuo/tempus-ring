@@ -1,3 +1,4 @@
+import { stageUpdates } from './update-manifest.mjs';
 import { copyFileSync, lstatSync, mkdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
@@ -29,4 +30,11 @@ if (import.meta.main) {
   const target = process.argv[2];
   const config = JSON.parse(readFileSync('src-tauri/tauri.conf.json', 'utf8'));
   stageInstallers(target, join('src-tauri/target', target, 'release/bundle'), 'installers', config);
+  if (process.env.GITHUB_REF_TYPE === 'tag')
+    stageUpdates(
+      target,
+      join('src-tauri/target', target, 'release/bundle'),
+      'installers',
+      config.version
+    );
 }

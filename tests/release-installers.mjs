@@ -59,3 +59,35 @@ test('an empty installer fails the build', (t) => {
     /\.dmg/
   );
 });
+
+test('the release manifest binds each architecture and Windows installer to its signature', async () => {
+  const { manifest } = await import('../.github/scripts/update-manifest.mjs');
+  const data = manifest('1.2.3', 'elanzuo/tempus-ring', (name) => 'sig-' + name);
+  assert.equal(
+    data.platforms['darwin-aarch64'].signature,
+    'sig-Tempus.Ring_1.2.3_aarch64.app.tar.gz'
+  );
+  assert.match(data.platforms['darwin-x86_64'].url, /x64.app.tar.gz$/);
+  assert.match(data.platforms['windows-x86_64-msi'].url, /\.msi$/);
+  assert.match(data.platforms['windows-x86_64-nsis'].url, /\.exe$/);
+  assert.equal(
+    data.platforms['linux-x86_64'].url,
+    'https://github.com/elanzuo/tempus-ring/releases/download/v1.2.3/Tempus.Ring_1.2.3_amd64.AppImage'
+  );
+});
+
+test('Mac staging names the archive and signature by architecture and rejects missing signatures', async (t) => {
+  const { stageUpdates } = await import('../.github/scripts/update-manifest.mjs');
+  const root = mkdtempSync(join(tmpdir(), 'staging-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'macos'));
+  const archive = join(root, 'macos/Tempus Ring.app.tar.gz');
+  writeFileSync(archive, 'archive');
+  const stage = () => stageUpdates('aarch64-apple-darwin', root, root, '1.2.3');
+  assert.throws(stage, /sig/);
+  writeFileSync(archive + '.sig', '');
+  assert.throws(stage, /signature/);
+  writeFileSync(archive + '.sig', 'signed');
+  stage();
+  assert.ok(readdirSync(root).includes('Tempus Ring_1.2.3_aarch64.app.tar.gz.sig'));
+});

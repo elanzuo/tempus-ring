@@ -22,6 +22,7 @@ export class SettingsWindowApp {
   private pending?: AbortController;
   private sequence = 0;
   private closed = false;
+  private revealing = false;
 
   constructor(client: SettingsWindowClient = createSettingsWindowClient()) {
     this.client = client;
@@ -56,6 +57,9 @@ export class SettingsWindowApp {
       cancel: () => void this.client.sendAction({ type: 'cancel' }),
     });
     this.form.mount(shell);
+    // Keep WebKit from focusing the first navigation button when the window becomes key.
+    shell.tabIndex = -1;
+    shell.focus({ preventScroll: true });
     if ('__TAURI_INTERNALS__' in window) {
       void getVersion()
         .then((version) => this.form?.setVersion(version))
@@ -78,6 +82,18 @@ export class SettingsWindowApp {
       if (feedback) {
         feedback.textContent = `${i18n.t('common.error')}: ${error instanceof Error ? error.message : String(error)}`;
       }
+      await this.revealOnce();
+    }
+  }
+
+  private async revealOnce() {
+    if (this.closed || this.revealing) return;
+    this.revealing = true;
+    try {
+      await this.client.reveal();
+    } catch (error) {
+      this.revealing = false;
+      console.error('Failed to reveal settings window', error);
     }
   }
 
@@ -93,6 +109,7 @@ export class SettingsWindowApp {
     if (!applied || applied.aborted) return;
     this.form.render(snapshot);
     document.title = `${i18n.t('settings.title')} — Tempus Ring`;
+    await this.revealOnce();
   }
 
   // The form uses bundled palette tokens; dial assets belong to the main window.

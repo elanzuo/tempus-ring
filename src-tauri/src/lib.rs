@@ -5,7 +5,7 @@ mod tray;
 use commands::{
     clear_statistics, close_settings_window, commit_statistics, control_timer, get_storage_size,
     get_timer_state, load_preferences, load_statistics, open_settings_window, reminder_unavailable,
-    save_preferences, set_tray_language, test_notification,
+    reveal_settings_window, save_preferences, set_tray_language, test_notification,
 };
 use services::{native_reminders, StorageService, TimerManager};
 use tauri::{Emitter, Manager, WindowEvent};
@@ -14,6 +14,8 @@ use tray::create_tray;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut builder = tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(commands::window::LoadingSettings::default())
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_notification::init())
         .setup(|app| {
@@ -31,6 +33,11 @@ pub fn run() {
                 if let Err(e) = handle.emit("timer-update", update) {
                     eprintln!("Timer event failed: {e}");
                 }
+                if update.snapshot.status == services::timer_state::TimerStatus::Waiting {
+                    if let Some(updates) = handle.try_state::<services::updates::Updates>() {
+                        updates.timer_idle(&handle);
+                    }
+                }
                 let app = handle.clone();
                 if let Err(e) =
                     handle.run_on_main_thread(move || tray::update_tray_menu(&app, update))
@@ -39,6 +46,7 @@ pub fn run() {
                 }
             })?);
 
+            services::updates::Updates::start(app.handle())?;
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -63,6 +71,8 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            commands::updates::update_status,
+            commands::updates::update_action,
             reminder_unavailable,
             test_notification,
             set_tray_language,
@@ -75,6 +85,7 @@ pub fn run() {
             commit_statistics,
             get_storage_size,
             open_settings_window,
+            reveal_settings_window,
             close_settings_window
         ]);
 
@@ -84,8 +95,23 @@ pub fn run() {
         builder = builder.plugin(tauri_plugin_opener::init());
     }
 
-    if let Err(error) = builder.run(tauri::generate_context!()) {
-        eprintln!("Tempus Ring failed to run: {error}");
-        std::process::exit(1);
-    }
+    let app = builder
+        .build(tauri::generate_context!())
+        .unwrap_or_else(|error| {
+            eprintln!("Tempus Ring failed to run: {error}");
+            std::process::exit(1);
+        });
+    app.run(|_app, _event| {
+        // Reopen always targets the timer, even when a settings window is visible.
+        #[cfg(target_os = "macos")]
+        if let tauri::RunEvent::Reopen { .. } = _event {
+            let Some(main) = _app.get_webview_window(commands::window::MAIN_WINDOW_LABEL) else {
+                eprintln!("Cannot reopen Tempus Ring: main window unavailable");
+                return;
+            };
+            if let Err(error) = commands::window::restore_main(&main) {
+                eprintln!("Cannot restore main window from Dock: {error}");
+            }
+        }
+    });
 }

@@ -251,3 +251,57 @@ body.settings-window-body #app {
     transform: translateY(0) scale(1);
   }
 }
+
+.update-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  color: var(--accent-color);
+}
+.update-buttons button {
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+[data-section='about'] [hidden] {
+  display: none;
+}
+.update-button {
+  padding: 0.4rem 0.55rem;
+  color: var(--accent-color);
+  background: var(--accent-soft);
+}
+.update-button[data-update='install'] {
+  background: var(--button-primary-bg, var(--accent-color));
+  color: var(--button-primary-text, white);
+}
+.update-notes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 7rem;
+  overflow-y: auto;
+  font-size: 0.8rem;
+}
+[data-section='about'] {
+  font-size: 0.85rem;
+}
+[data-section='about'] progress {
+  width: 100%;
+  accent-color: var(--accent-color);
+}
+[data-section='about'] select {
+  width: auto;
+}
+.settings-nav-item.update-dot::after {
+  content: '';
+  display: inline-block;
+  background: var(--accent-color);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-left: 6px;
+}
+
+[data-section='about'] .settings-checkbox-input:checked::after {
+  left: calc(100% - 1rem - 2px);
+  transform: none;
+}

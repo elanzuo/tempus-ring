@@ -6,7 +6,20 @@ function mockWindowTransport() {
     __TAURI_EVENT_PLUGIN_INTERNALS__: { unregisterListener: () => {} },
     __TAURI_INTERNALS__: {
       transformCallback: () => 1,
-      invoke: async (command: string) => (command === 'plugin:app|version' ? '2.3.4-beta.1' : 1),
+      invoke: async (command: string) => {
+        if (command === 'plugin:app|version') return '2.3.4-beta.1';
+        if (command === 'update_status') {
+          return {
+            phase: 'available',
+            version: '2.3.5',
+            notes: 'New timer features',
+            percent: 0,
+            checked: 0,
+            options: { automatic: true, autoDownload: false, preview: true },
+          };
+        }
+        return 1;
+      },
     },
   });
 }
@@ -136,4 +149,40 @@ test('all theme palettes agree across the timer and dedicated settings window', 
     expect(shared.every(Boolean)).toBe(true);
     expect(await palette(page)).toEqual(shared);
   }
+});
+
+test('About exposes the correct update actions in the smallest desktop window', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.setViewportSize({ width: 460, height: 420 });
+  await page.addInitScript(mockWindowTransport);
+  await page.goto('/?window=settings');
+  await page.getByRole('button', { name: 'About' }).click();
+  const about = page.locator('[data-section="about"]');
+  await expect(about.getByText('Tempus Ring v2.3.4-beta.1')).toBeInViewport();
+  await expect(about.getByText('v2.3.5 available')).toBeInViewport();
+  await expect(about.getByRole('button', { name: 'Download' })).toBeInViewport();
+  await expect(about.getByRole('button', { name: 'Install and restart' })).toBeHidden();
+  await expect(about.getByLabel('Check daily')).toBeChecked();
+  await expect(about.getByLabel('Auto-download updates')).not.toBeChecked();
+  expect(errors).toEqual([]);
+});
+
+test('opening settings leaves the first focus ring for Tab navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 540, height: 460 });
+  await page.addInitScript(mockWindowTransport);
+  await page.goto('/?window=settings&theme=nightfall');
+  const shell = page.locator('.settings-window-shell');
+  const appearance = page.locator('.settings-nav-item').first();
+  await expect(shell).toBeFocused({ timeout: 2000 });
+  await expect(shell).toHaveCSS('outline-style', 'none');
+  await expect(appearance).toHaveClass(/is-active/);
+  await expect(appearance).toHaveCSS('outline-style', 'none');
+
+  await page.keyboard.press('Tab');
+  await expect(appearance).toBeFocused();
+  await expect(appearance).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.settings-nav-item').nth(1)).toBeFocused();
+  await expect(appearance).toHaveCSS('outline-style', 'none');
 });
