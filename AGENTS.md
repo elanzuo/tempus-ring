@@ -35,6 +35,12 @@
 - 平台差异在 Rust 中用 `#[cfg(target_os = "...")]` 隔离，TypeScript 通过 Tauri 的 OS 接口判断。
 - 界面文案通过 `t()` 和点分键读取，同步更新 `src/i18n/locales/` 下的 en、zh-CN、zh-TW、ja 四份 JSON。英语为回退语言。
 
+## 桌面更新与窗口验证
+
+- Rust [更新服务](src-tauri/src/services/updates.rs)管理检查、重试、下载和安装。关闭设置窗口后仍应保留更新状态。安装前必须通过签名验证并确认计时段处于等待开始状态，安装期间禁止启动计时。
+- 发布密钥配置见[应用内更新](CONTRIBUTING.md#应用内更新)。禁止将私钥或密码写入仓库、日志和测试夹具。
+- 改动更新逻辑时，用独立桌面测试包验证断网、限流恢复、错误签名和跨版本升级。改动窗口生命周期时，在 macOS 验证关闭到托盘、Dock 恢复、深色主题首次显示和键盘焦点。详见[桌面端验证](tests/e2e/README.md#桌面端验证)。
+
 ## 主题与渲染
 
 - 按 `src/styles/main.css` 的导入顺序维护样式。共享尺寸、布局和动画变量放在 `unified-theme-variables.css`，主题配色放在 `theme-colors.css`，组件样式在 `components.css` 及相关样式表中按 BEM 组织。

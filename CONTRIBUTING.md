@@ -48,7 +48,13 @@ flowchart TD
 
 首次发布前用 `pnpm tauri signer generate -w ~/.tauri/tempus-ring.key` 生成专用密钥对，设置密码并将私钥和密码安全备份。将公钥文件内容保存到 GitHub Actions 变量 `TEMPUS_UPDATER_PUBLIC_KEY`，将私钥文件内容和密码分别保存到 Actions Secrets 的 `TAURI_SIGNING_PRIVATE_KEY` 和 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`。勿将私钥或密码提交到仓库。后续版本沿用同一密钥对。更新签名与 Apple 签名及公证相互独立。
 
-预览通道包含已发布的预发布版和正式版，稳定通道只包含正式版。标签、应用版本和清单版本应一致。通过设置中的「关于」检查更新，确认旧版本能够验签、安装、重启和保留设置。Linux DEB、RPM 和未内置公钥的自行构建版只提示下载。开发调试构建未配置公钥时不在后台联网。
+预览通道包含已发布的预发布版和正式版，稳定通道只包含正式版。标签、应用版本和清单版本应一致。Linux DEB、RPM 和未内置公钥的自行构建版只提示下载。开发调试构建未配置公钥时不在后台联网。
+
+### 发布与升级验收
+
+1. 推送标签前运行 `node --test tests/release-installers.mjs`。生成草稿后，逐项核对 `latest.json` 中的平台、架构、下载文件名和签名内容。两个 Mac 架构及 Windows 的 MSI、NSIS 应各自匹配对应附件。发布说明会显示在「关于」中。
+2. v0.1.1 及更早版本需要手动安装 v0.1.2。首次发布前用独立测试密钥和两个递增版本演练升级。后续从已内置相应公钥的旧版开始，检查下载、验签、安装和重启，逐项比对升级前后的偏好与统计记录。
+3. 按[桌面端验证](tests/e2e/README.md#桌面端验证)检查异常路径。记录实际验证的平台、架构、安装格式和版本。发布后验证公开附件可以下载，再同步中英文 README 的下载链接和 Linux 安装命令。
 
 ## 许可
 
