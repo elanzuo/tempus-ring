@@ -4,7 +4,7 @@
 
 Tempus Ring is a cross-platform desktop Pomodoro timer built with Tauri 2 and TypeScript. A dial with 100 tick marks shows your progress, and a digital countdown shows the time left. A row of dots tracks your work sessions in the current cycle.
 
-[Download v0.1.0 (pre-release)](#download-and-install) · [All releases](https://github.com/elanzuo/tempus-ring/releases)
+[Download v0.1.1 (pre-release)](#download-and-install) · [All releases](https://github.com/elanzuo/tempus-ring/releases)
 
 <p align="center">
   <img src="./docs/assets/demo.gif" alt="Setting a one-minute work session in Tempus Ring on macOS and switching themes while the timer runs" width="800">
@@ -17,13 +17,13 @@ Tempus Ring is a cross-platform desktop Pomodoro timer built with Tauri 2 and Ty
 
 ## Download and install
 
-Choose one package for your system. The [v0.1.0 pre-release](https://github.com/elanzuo/tempus-ring/releases/tag/v0.1.0) includes installation tips and SHA-256 checksums.
+Choose one package for your system. The [v0.1.1 pre-release](https://github.com/elanzuo/tempus-ring/releases/tag/v0.1.1) includes installation tips and SHA-256 checksums.
 
 | Platform | Download | Installation |
 | --- | --- | --- |
-| macOS | [Apple silicon (DMG)](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.0/Tempus.Ring_0.1.0_aarch64.dmg) · [Intel (DMG)](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.0/Tempus.Ring_0.1.0_x64.dmg) | Check **About This Mac** for your chip or processor. Open the DMG and drag **Tempus Ring** to **Applications**. |
-| Windows x64 | [EXE](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.0/Tempus.Ring_0.1.0_x64-setup.exe) · [MSI](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.0/Tempus.Ring_0.1.0_x64_en-US.msi) | Run the EXE or MSI and follow the prompts. Stay online in case the installer needs to download WebView2. |
-| Linux x86_64 | [DEB](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.0/Tempus.Ring_0.1.0_amd64.deb) · [RPM](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.0/Tempus.Ring-0.1.0-1.x86_64.rpm) · [AppImage](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.0/Tempus.Ring_0.1.0_amd64.AppImage) | Choose DEB for Ubuntu or Debian, RPM for Fedora, or AppImage to run without installing. |
+| macOS | [Apple silicon (DMG)](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.1/Tempus.Ring_0.1.1_aarch64.dmg) · [Intel (DMG)](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.1/Tempus.Ring_0.1.1_x64.dmg) | Check **About This Mac** for your chip or processor. Open the DMG and drag **Tempus Ring** to **Applications**. |
+| Windows x64 | [EXE](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.1/Tempus.Ring_0.1.1_x64-setup.exe) · [MSI](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.1/Tempus.Ring_0.1.1_x64_en-US.msi) | Run the EXE or MSI and follow the prompts. Stay online in case the installer needs to download WebView2. |
+| Linux x86_64 | [DEB](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.1/Tempus.Ring_0.1.1_amd64.deb) · [RPM](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.1/Tempus.Ring-0.1.1-1.x86_64.rpm) · [AppImage](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.1/Tempus.Ring_0.1.1_amd64.AppImage) | Choose DEB for Ubuntu or Debian, RPM for Fedora, or AppImage to run without installing. |
 
 > Both macOS builds use ad hoc signatures and have not been notarized by Apple. If macOS cannot verify the developer, see [Apple’s guidance](https://support.apple.com/en-us/102445).
 
@@ -34,9 +34,9 @@ Open a terminal in the download folder and run only the commands for the package
 
 | Package | Command |
 | --- | --- |
-| Ubuntu / Debian | `sudo apt install ./Tempus.Ring_0.1.0_amd64.deb` |
-| Fedora | `sudo dnf install ./Tempus.Ring-0.1.0-1.x86_64.rpm` |
-| AppImage | `chmod +x ./Tempus.Ring_0.1.0_amd64.AppImage`<br>`./Tempus.Ring_0.1.0_amd64.AppImage` |
+| Ubuntu / Debian | `sudo apt install ./Tempus.Ring_0.1.1_amd64.deb` |
+| Fedora | `sudo dnf install ./Tempus.Ring-0.1.1-1.x86_64.rpm` |
+| AppImage | `chmod +x ./Tempus.Ring_0.1.1_amd64.AppImage`<br>`./Tempus.Ring_0.1.1_amd64.AppImage` |
 
 </details>
 
