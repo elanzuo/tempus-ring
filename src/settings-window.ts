@@ -57,6 +57,9 @@ export class SettingsWindowApp {
       cancel: () => void this.client.sendAction({ type: 'cancel' }),
     });
     this.form.mount(shell);
+    // Keep WebKit from focusing the first navigation button when the window becomes key.
+    shell.tabIndex = -1;
+    shell.focus({ preventScroll: true });
     if ('__TAURI_INTERNALS__' in window) {
       void getVersion()
         .then((version) => this.form?.setVersion(version))

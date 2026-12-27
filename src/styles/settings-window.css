@@ -10,3 +10,8 @@
   :is(.settings-select, .settings-input, .settings-btn, .settings-nav-item, .settings-checkbox-input) {
   transition-property: opacity;
 }
+
+/* Keep the initial outline off the container and preserve it on keyboard-focused controls. */
+.settings-window-shell:focus {
+  outline: none;
+}
