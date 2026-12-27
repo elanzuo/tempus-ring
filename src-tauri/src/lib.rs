@@ -14,6 +14,7 @@ use tray::create_tray;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut builder = tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_notification::init())
         .setup(|app| {
@@ -31,6 +32,11 @@ pub fn run() {
                 if let Err(e) = handle.emit("timer-update", update) {
                     eprintln!("Timer event failed: {e}");
                 }
+                if update.snapshot.status == services::timer_state::TimerStatus::Waiting {
+                    if let Some(updates) = handle.try_state::<services::updates::Updates>() {
+                        updates.timer_idle(&handle);
+                    }
+                }
                 let app = handle.clone();
                 if let Err(e) =
                     handle.run_on_main_thread(move || tray::update_tray_menu(&app, update))
@@ -39,6 +45,7 @@ pub fn run() {
                 }
             })?);
 
+            services::updates::Updates::start(app.handle())?;
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -63,6 +70,8 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            commands::updates::update_status,
+            commands::updates::update_action,
             reminder_unavailable,
             test_notification,
             set_tray_language,

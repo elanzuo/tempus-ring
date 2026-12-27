@@ -1,4 +1,39 @@
 {
+  "updates": {
+    "check": "檢查更新",
+    "download": "下載更新",
+    "install": "安裝並重新啟動",
+    "later": "稍後提醒",
+    "last": "上次檢查 {date}",
+    "channel": "更新頻道",
+    "preview": "預覽版",
+    "stable": "穩定版",
+    "automatic": "每天自動檢查更新",
+    "autoDownload": "自動下載更新",
+    "immediate": "更新選項立即生效。安裝前會要求確認。",
+    "logs": "更新日誌",
+    "idle": "可手動檢查新版本。",
+    "checking": "正在檢查更新…",
+    "downloading": "正在下載 v{version} · {percent}%",
+    "installing": "正在安裝…",
+    "busy": "請先結束或重設計時，再安裝更新。",
+    "installFailed": "安裝失敗，請重試或前往發行頁面。",
+    "failed": "更新請求失敗，請重試。",
+    "current": "目前頻道沒有更新。",
+    "manual": "發現 v{version}，請從更新日誌前往發行頁面下載。",
+    "available": "發現新版本 v{version}",
+    "ready": "v{version} 已可安裝。",
+    "limited": "GitHub 請求次數已達上限，請於 {time} 後重試。",
+    "limitedAuto": "GitHub 請求次數已達上限，預計 {time} 自動重試。",
+    "network": "無法連線至更新伺服器，請檢查網路連線。",
+    "server": "更新伺服器暫時無法處理請求，請稍後重試。",
+    "metadata": "更新資訊無效，請稍後重新檢查。",
+    "signature": "更新包簽章驗證失敗，已阻止安裝。請重新下載。",
+    "downloadNetwork": "下載中斷，請檢查網路後重新下載。",
+    "downloadFailed": "更新包下載失敗，請稍後重新下載。",
+    "unsaved": "請先儲存或捨棄設定變更，再安裝更新。",
+    "deferred": "稍後將再次提醒安裝 v{version}。"
+  },
   "timer": {
     "start": "開始",
     "pause": "暫停",
@@ -30,6 +65,7 @@
     "running": "計時中"
   },
   "settings": {
+    "about": "關於",
     "appVersion": "Tempus Ring v{version}",
     "feedback": {
       "load": "無法讀取設定，暫時使用預設值。",

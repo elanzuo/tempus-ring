@@ -1,4 +1,39 @@
 {
+  "updates": {
+    "check": "更新を確認",
+    "download": "ダウンロード",
+    "install": "インストールして再起動",
+    "later": "後で通知",
+    "last": "最終確認 {date}",
+    "channel": "チャンネル",
+    "preview": "プレビュー",
+    "stable": "安定版",
+    "automatic": "毎日更新を確認",
+    "autoDownload": "自動ダウンロード",
+    "immediate": "更新設定はすぐに反映されます。インストール前に確認します。",
+    "logs": "変更履歴",
+    "idle": "新しいバージョンを確認できます。",
+    "checking": "確認中…",
+    "downloading": "v{version} をダウンロード中 · {percent}%",
+    "installing": "インストール中…",
+    "busy": "先にタイマーを終了またはリセットしてください。",
+    "installFailed": "インストールに失敗しました。もう一度お試しください。",
+    "failed": "更新に失敗しました。もう一度お試しください。",
+    "current": "このチャンネルに更新はありません。",
+    "manual": "v{version} は変更履歴からダウンロードしてください。",
+    "available": "v{version} が利用可能です。",
+    "ready": "v{version} をインストールできます。",
+    "limited": "GitHub のリクエスト上限に達しました。{time} 以降に再試行してください。",
+    "limitedAuto": "GitHub のリクエスト上限に達しました。{time} に自動で再試行します。",
+    "network": "更新サーバーに接続できません。ネットワークを確認してください。",
+    "server": "更新サーバーが応答できません。後で再試行してください。",
+    "metadata": "更新情報が無効です。後で再確認してください。",
+    "signature": "署名を検証できないため、インストールを中止しました。再度ダウンロードしてください。",
+    "downloadNetwork": "ダウンロードが中断されました。接続を確認して再試行してください。",
+    "downloadFailed": "ダウンロードに失敗しました。後で再試行してください。",
+    "unsaved": "設定を保存または破棄してからインストールしてください。",
+    "deferred": "v{version} について後で通知します。"
+  },
   "timer": {
     "start": "開始",
     "pause": "一時停止",
@@ -30,6 +65,7 @@
     "running": "計測中"
   },
   "settings": {
+    "about": "このアプリについて",
     "appVersion": "Tempus Ring v{version}",
     "feedback": {
       "load": "設定を読み込めないため、初期値を使用します。",

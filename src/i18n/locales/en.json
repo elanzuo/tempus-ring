@@ -1,4 +1,39 @@
 {
+  "updates": {
+    "check": "Check for updates",
+    "download": "Download",
+    "install": "Install and restart",
+    "later": "Later",
+    "last": "Last checked {date}",
+    "channel": "Channel",
+    "preview": "Preview",
+    "stable": "Stable",
+    "automatic": "Check daily",
+    "autoDownload": "Auto-download updates",
+    "immediate": "Update preferences take effect immediately. Installation requires confirmation.",
+    "logs": "Release notes",
+    "idle": "Check for a newer version.",
+    "checking": "Checking…",
+    "downloading": "Downloading v{version} · {percent}%",
+    "installing": "Installing…",
+    "busy": "Finish or reset the timer before installing.",
+    "installFailed": "Installation failed. Retry or open Releases.",
+    "failed": "Update request failed. Please retry.",
+    "current": "No newer version on this channel.",
+    "manual": "v{version} available. Download it from Releases.",
+    "available": "v{version} available",
+    "ready": "v{version} is ready to install.",
+    "limited": "GitHub request limit reached. Try again after {time}.",
+    "limitedAuto": "GitHub request limit reached. Automatic retry scheduled for {time}.",
+    "network": "Cannot reach the update server. Check your connection.",
+    "server": "The update server could not process the request. Try again later.",
+    "metadata": "Invalid update information. Check again later.",
+    "signature": "Signature verification failed. Installation blocked. Download again.",
+    "downloadNetwork": "Download interrupted. Check your connection and retry.",
+    "downloadFailed": "Download failed. Try again later.",
+    "unsaved": "Save or discard your edits before installing.",
+    "deferred": "v{version} saved for later."
+  },
   "timer": {
     "start": "Start",
     "pause": "Pause",
@@ -36,6 +71,7 @@
     "running": "Running"
   },
   "settings": {
+    "about": "About",
     "appVersion": "Tempus Ring v{version}",
     "feedback": {
       "load": "Could not read preferences. Using defaults for now.",

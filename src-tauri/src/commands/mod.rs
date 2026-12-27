@@ -2,6 +2,7 @@ pub mod reminders;
 pub mod storage;
 pub mod timer;
 pub mod tray;
+pub mod updates;
 pub mod window;
 
 pub use reminders::{reminder_unavailable, test_notification};

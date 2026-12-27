@@ -1,6 +1,6 @@
 [package]
 name = "tauri-app"
-version = "0.1.1"
+version = "0.1.2"
 description = "Tempus Ring desktop Pomodoro timer"
 authors = ["Elan Zuo"]
 license = "Apache-2.0"
@@ -27,6 +27,10 @@ thiserror = "2"
 tempfile = "3"
 tauri-plugin-notification = "2"
 time = { version = "0.3", features = ["parsing", "macros"] }
+tauri-plugin-updater = "2.14.1"
+tokio = { version = "1", features = ["sync", "time"] }
+reqwest = "0.13"
+semver = "1"
 
 
 # 桌面端特定依赖

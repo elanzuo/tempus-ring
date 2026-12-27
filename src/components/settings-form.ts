@@ -7,6 +7,7 @@ import type { SettingsPatch, SettingsSnapshot, UserPreferences } from '../types/
 import type { ThemeName } from '../types/theme-types';
 import { renderIcons } from '../utils/icons';
 import { SettingsPermission } from './settings-permission';
+import { UpdatePanel } from './update-panel';
 
 const NUMBERS = {
   'work-duration': 'workDuration',
@@ -26,6 +27,7 @@ const SECTIONS = [
   { id: 'durations', icon: 'clock' },
   { id: 'autoStart', icon: 'play' },
   { id: 'notifications', icon: 'bell' },
+  { id: 'about', icon: 'globe' },
 ] as const;
 
 function section(id: string, icon: string, content: string) {
@@ -100,6 +102,7 @@ export class SettingsForm {
   private readonly feedback: HTMLElement;
   private readonly content: HTMLElement;
   private readonly element = document.createElement('form');
+  private updates?: UpdatePanel;
   private version = packageVersion;
   private permission: SettingsPermission;
   private theme: HTMLSelectElement;
@@ -108,10 +111,13 @@ export class SettingsForm {
   constructor(themes: ThemeName[], notifications: ReminderControls, actions: FormActions) {
     const form = this.element;
     form.className = 'settings-form';
-    const navHtml = SECTIONS.map(
-      ({ id }, index) =>
-        `<button type="button" class="settings-nav-item${index === 0 ? ' is-active' : ''}" data-target="${id}" data-label="settings.${id}"></button>`
-    ).join('');
+    const desktop = '__TAURI_INTERNALS__' in window;
+    const navHtml = SECTIONS.filter((item) => desktop || item.id !== 'about')
+      .map(
+        ({ id }, index) =>
+          `<button type="button" class="settings-nav-item${index === 0 ? ' is-active' : ''}" data-target="${id}" data-label="settings.${id}"></button>`
+      )
+      .join('');
     form.innerHTML = `
     <div class="settings-header">
       <h2 class="settings-title"><i data-lucide="settings" class="settings-section-icon"></i><span data-label="settings.title"></span></h2>
@@ -128,6 +134,7 @@ export class SettingsForm {
         ${section('durations', 'clock', Object.entries(NUMBERS).map(numberField).join(''))}
         ${section('autoStart', 'play', `${checkbox('auto-start-breaks')}${checkbox('auto-start-pomodoros')}`)}
         ${section('notifications', 'bell', `<div class="notification-permission-section"></div>${checkbox('notifications-enabled')}${checkbox('sound-enabled')}`)}
+        ${desktop ? section('about', 'globe', '') : ''}
       </div>
     </div>
     <div class="settings-feedback" role="alert"></div>
@@ -137,6 +144,12 @@ export class SettingsForm {
       <button type="button" class="settings-btn settings-btn-secondary"></button>
       <button type="submit" class="settings-btn settings-btn-primary"></button>
     </div>`;
+    if (desktop) {
+      this.updates = new UpdatePanel(
+        form.querySelector<HTMLElement>('[data-section="about"] .settings-section-body')!
+      );
+      this.updates.connect();
+    }
     this.close = form.querySelector<HTMLButtonElement>('.settings-close-btn')!;
     this.cancel = form.querySelector<HTMLButtonElement>(
       '.settings-footer .settings-btn-secondary'
@@ -214,6 +227,7 @@ export class SettingsForm {
     const { draft, busy, retrying } = state;
     const opening = !this.state?.draft;
     this.state = state;
+    this.updates?.lock(state.dirty || state.busy || !!state.retrying.length || !draft);
     if (!draft) return;
     if (opening) {
       this.load(draft);
@@ -295,6 +309,8 @@ export class SettingsForm {
   /** The running desktop bundle can have a different version from the web build. */
   setVersion(version: string) {
     this.version = version;
+    const about = this.element.querySelector('.about-version');
+    if (about) about.textContent = `v${version}`;
     this.element.querySelector<HTMLElement>('.settings-version')!.textContent = i18n.t(
       'settings.appVersion',
       { version }
@@ -310,6 +326,7 @@ export class SettingsForm {
     this.languageOptions();
     this.close.setAttribute('aria-label', i18n.t('common.close'));
     this.permission.translate();
+    this.updates?.translate();
     if (this.state?.draft) {
       this.updateActions(this.state);
     } else {

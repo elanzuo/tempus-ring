@@ -1,3 +1,4 @@
+import { watchUpdates } from './services/updates';
 import './styles/global.css';
 import { ControlPanel } from './components/control-panel';
 import { SettingsPanel } from './components/settings-panel';
@@ -76,6 +77,14 @@ export class TempusRingApp {
       themeSwitcherContainer
     ) {
       renderIcons(settingsButton);
+      if ('__TAURI_INTERNALS__' in window) {
+        void watchUpdates(({ version, phase }) =>
+          settingsButton.classList.toggle(
+            'update-dot',
+            !!version && ['available', 'ready', 'busy', 'installFailed'].includes(phase)
+          )
+        ).catch((error) => console.error('Update indicator failed', error));
+      }
 
       // Initialize Timer Display
       this.timerDisplay = new TimerDisplay({
