@@ -167,3 +167,22 @@ test('About exposes the correct update actions in the smallest desktop window', 
   await expect(about.getByLabel('Auto-download updates')).not.toBeChecked();
   expect(errors).toEqual([]);
 });
+
+test('opening settings leaves the first focus ring for Tab navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 540, height: 460 });
+  await page.addInitScript(mockWindowTransport);
+  await page.goto('/?window=settings&theme=nightfall');
+  const shell = page.locator('.settings-window-shell');
+  const appearance = page.locator('.settings-nav-item').first();
+  await expect(shell).toBeFocused({ timeout: 2000 });
+  await expect(shell).toHaveCSS('outline-style', 'none');
+  await expect(appearance).toHaveClass(/is-active/);
+  await expect(appearance).toHaveCSS('outline-style', 'none');
+
+  await page.keyboard.press('Tab');
+  await expect(appearance).toBeFocused();
+  await expect(appearance).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.settings-nav-item').nth(1)).toBeFocused();
+  await expect(appearance).toHaveCSS('outline-style', 'none');
+});

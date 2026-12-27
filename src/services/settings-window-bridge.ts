@@ -372,6 +372,7 @@ export class MainSettingsWindowBridge {
 }
 
 export interface SettingsWindowClient {
+  reveal(): Promise<void>;
   sendReady(): Promise<void>;
   sendAction(action: SettingsWindowAction): Promise<void>;
   onState(handler: (payload: SettingsWindowStatePayload) => void): Promise<UnlistenFn>;
@@ -383,6 +384,7 @@ export function createSettingsWindowClient(
   transport: WindowBridgeTransport = createTauriTransport(windowLabel(id))
 ): SettingsWindowClient {
   return {
+    reveal: () => invoke<void>('reveal_settings_window'),
     sendReady: () => transport.emitTo(MAIN_WINDOW_LABEL, SETTINGS_EVENTS.READY, id),
     sendAction: (action) =>
       transport.emitTo(MAIN_WINDOW_LABEL, SETTINGS_EVENTS.ACTION, { id, action }),
