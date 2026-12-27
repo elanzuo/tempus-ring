@@ -19,6 +19,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+tokio = { version = "1", features = ["time"] }
 tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-os = "2"
 serde = { version = "1", features = ["derive"] }

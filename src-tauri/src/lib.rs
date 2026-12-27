@@ -5,7 +5,7 @@ mod tray;
 use commands::{
     clear_statistics, close_settings_window, commit_statistics, control_timer, get_storage_size,
     get_timer_state, load_preferences, load_statistics, open_settings_window, reminder_unavailable,
-    save_preferences, set_tray_language, test_notification,
+    reveal_settings_window, save_preferences, set_tray_language, test_notification,
 };
 use services::{native_reminders, StorageService, TimerManager};
 use tauri::{Emitter, Manager, WindowEvent};
@@ -14,6 +14,7 @@ use tray::create_tray;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut builder = tauri::Builder::default()
+        .manage(commands::window::LoadingSettings::default())
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_notification::init())
         .setup(|app| {
@@ -75,6 +76,7 @@ pub fn run() {
             commit_statistics,
             get_storage_size,
             open_settings_window,
+            reveal_settings_window,
             close_settings_window
         ]);
 

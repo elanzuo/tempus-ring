@@ -11,7 +11,7 @@ pub use storage::{
 };
 pub use timer::{control_timer, get_timer_state};
 pub use tray::set_tray_language;
-pub use window::{close_settings_window, open_settings_window};
+pub use window::{close_settings_window, open_settings_window, reveal_settings_window};
 
 /// Keep channel waits and filesystem calls off both the UI and async workers.
 async fn blocking<T: Send + 'static>(
