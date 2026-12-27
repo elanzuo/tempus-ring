@@ -89,12 +89,23 @@ jobs:
       - name: Build the app
         if: env.PACKAGE_APP == 'true'
         shell: bash
+        env:
+          TEMPUS_UPDATER_PUBLIC_KEY: ${{ vars.TEMPUS_UPDATER_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ github.ref_type == 'tag' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ github.ref_type == 'tag' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
         run: |
           if [[ "$RUNNER_OS" == "macOS" ]]; then
             # Sign the app before Tauri creates the DMG. No Apple credentials required.
             export APPLE_SIGNING_IDENTITY="-"
           fi
-          pnpm tauri build --target "${{ matrix.target }}"
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            : "${TAURI_SIGNING_PRIVATE_KEY:?Missing updater signing key}"
+            : "${TEMPUS_UPDATER_PUBLIC_KEY:?Missing updater public key}"
+            config=$(node -p 'JSON.stringify({bundle:{createUpdaterArtifacts:true},plugins:{updater:{pubkey:process.env.TEMPUS_UPDATER_PUBLIC_KEY.trim()}}})')
+            pnpm tauri build --target "${{ matrix.target }}" --config "$config"
+          else
+            pnpm tauri build --target "${{ matrix.target }}"
+          fi
 
       - name: Stage final installers
         if: env.PACKAGE_APP == 'true'
@@ -119,6 +130,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
       - name: Download staged installers
         uses: actions/download-artifact@v7
         with:
@@ -126,13 +141,16 @@ jobs:
           merge-multiple: true
           path: installers
 
+      - name: Assemble signed update manifest
+        run: node .github/scripts/update-manifest.mjs
+
       - name: Create a draft prerelease
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           files=(installers/*)
-          if [[ ${#files[@]} -ne 7 ]]; then
-            echo "::error::Expected seven installers, found ${#files[@]}"
+          if [[ ${#files[@]} -ne 15 ]]; then
+            echo "::error::Expected 7 installers, 2 Mac archives, 5 signatures and 1 manifest, found ${#files[@]}"
             exit 1
           fi
           gh release create "$GITHUB_REF_NAME" "${files[@]}" --repo "$GITHUB_REPOSITORY" \

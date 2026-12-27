@@ -42,7 +42,13 @@ flowchart TD
 - macOS 的 Apple Silicon 和 Intel 版各生成一个 DMG。工作流使用临时签名（ad hoc），挂载镜像后校验应用签名和架构。此流程未使用 Developer ID，也未经过 Apple 公证。
 - Windows 生成 NSIS 安装程序和 MSI，Linux 生成 AppImage、DEB 和 RPM。工作流只收集当前版本的安装包，缺少任一文件都会失败。
 
-只有推送 `v*` 标签且全部构建成功后，工作流才会创建预发布草稿。维护者核对版本、七个附件和发布说明后，再手动发布。
+只有推送 `v*` 标签且全部构建成功后，工作流才会创建预发布草稿。维护者核对版本、15 个附件和发布说明后，再手动发布。附件包括七个安装包、两个按架构区分的 macOS 更新包、五份更新签名和一份 `latest.json`。发布后请保留附件名称。
+
+### 应用内更新
+
+首次发布前用 `pnpm tauri signer generate -w ~/.tauri/tempus-ring.key` 生成专用密钥对，设置密码并将私钥和密码安全备份。将公钥文件内容保存到 GitHub Actions 变量 `TEMPUS_UPDATER_PUBLIC_KEY`，将私钥文件内容和密码分别保存到 Actions Secrets 的 `TAURI_SIGNING_PRIVATE_KEY` 和 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`。勿将私钥或密码提交到仓库。后续版本沿用同一密钥对。更新签名与 Apple 签名及公证相互独立。
+
+预览通道包含已发布的预发布版和正式版，稳定通道只包含正式版。标签、应用版本和清单版本应一致。通过设置中的「关于」检查更新，确认旧版本能够验签、安装、重启和保留设置。Linux DEB、RPM 和未内置公钥的自行构建版只提示下载。开发调试构建未配置公钥时不在后台联网。
 
 ## 许可
 
