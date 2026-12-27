@@ -1,5 +1,20 @@
 use super::*;
 
+#[cfg(target_os = "macos")]
+#[test]
+fn menu_bar_template_has_a_transparent_dial_instead_of_an_app_tile() {
+    let icon = TRAY_TEMPLATE;
+    assert_eq!((icon.width(), icon.height()), (44, 44));
+    let pixels = icon.rgba().chunks_exact(4);
+    assert!(pixels.clone().all(|pixel| pixel[..3] == [0, 0, 0]));
+    // AppKit uses alpha alone. A filled background would obscure the hands.
+    let ink = pixels.filter(|pixel| pixel[3] >= 128).count();
+    assert!(
+        (200..600).contains(&ink),
+        "Unexpected template coverage: {ink}"
+    );
+}
+
 #[test]
 fn minimized_or_hidden_windows_are_restored() {
     assert!(should_hide(true, false));
