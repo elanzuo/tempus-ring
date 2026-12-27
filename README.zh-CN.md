@@ -70,7 +70,7 @@ pnpm tauri:build
 
 前端由类型、服务、工厂和组件分层组成。主题样式位于 `src/styles/`，本地化文本位于 `src/i18n/locales/`。Rust 命令、原生服务和托盘逻辑位于 `src-tauri/src/`。
 
-参阅[计时配置](docs/timer-configuration.md)、[领域术语](GLOSSARY.md)、[贡献指南](CONTRIBUTING.md)和[安全问题反馈](SECURITY.md)。
+参阅[产品路线图](ROADMAP.md)、[计时配置](docs/timer-configuration.md)、[领域术语](GLOSSARY.md)、[贡献指南](CONTRIBUTING.md)和[安全问题反馈](SECURITY.md)。
 
 ## 许可
 
