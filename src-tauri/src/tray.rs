@@ -13,6 +13,10 @@ use crate::services::{
     TimerManager, UserPreferences,
 };
 
+#[cfg(target_os = "macos")]
+const TRAY_TEMPLATE: tauri::image::Image<'static> =
+    tauri::include_image!("icons/tray-template.png");
+
 struct Controls<R: Runtime> {
     primary: MenuItem<R>,
     reset: MenuItem<R>,
@@ -147,20 +151,24 @@ pub fn create_tray<R: Runtime>(app: &App<R>, prefs: &UserPreferences) -> tauri::
             pending: None,
         }),
     });
-    // Create tray icon with menu
-    let icon = app.default_window_icon().ok_or_else(|| {
-        std::io::Error::new(
-            std::io::ErrorKind::NotFound,
-            "Missing default window icon for tray",
-        )
-    })?;
     let builder = TrayIconBuilder::with_id("main-tray");
-    // AppKit's menu loop consumes mouse-up before the window toggle can run.
     #[cfg(target_os = "macos")]
-    let builder = builder.show_menu_on_left_click(false);
+    let builder = builder
+        .icon_templated(TRAY_TEMPLATE)
+        // AppKit's menu loop consumes mouse-up before the window toggle can run.
+        .show_menu_on_left_click(false);
+    #[cfg(not(target_os = "macos"))]
+    let builder = {
+        let icon = app.default_window_icon().ok_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                "Missing default window icon for tray",
+            )
+        })?;
+        builder.icon(icon.clone())
+    };
     let _tray = builder
         .menu(&menu)
-        .icon(icon.clone())
         .tooltip(displayed.tooltip())
         .on_menu_event(|app, event| {
             handle_menu_event(app, event.id.as_ref());

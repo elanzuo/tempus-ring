@@ -36,6 +36,7 @@
     "running": "Running"
   },
   "settings": {
+    "appVersion": "Tempus Ring v{version}",
     "feedback": {
       "load": "Could not read preferences. Using defaults for now.",
       "preview": "Preview failed. Try again.",

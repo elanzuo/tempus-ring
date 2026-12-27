@@ -30,6 +30,7 @@
     "running": "計時中"
   },
   "settings": {
+    "appVersion": "Tempus Ring v{version}",
     "feedback": {
       "load": "無法讀取設定，暫時使用預設值。",
       "preview": "預覽失敗，請重試。",

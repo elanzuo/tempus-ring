@@ -74,6 +74,13 @@
   background-color: var(--settings-footer-bg, var(--surface-muted));
 }
 
+.settings-version {
+  margin-inline-end: auto;
+  color: var(--settings-text-secondary, var(--text-secondary));
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
 .settings-btn {
   padding: 0.4rem 0.875rem;
   border-radius: 7px;

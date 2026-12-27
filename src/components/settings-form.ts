@@ -1,3 +1,4 @@
+import { version as packageVersion } from '../../package.json';
 import { i18n } from '../i18n';
 import { SETTINGS_GROUPS } from '../services/settings-service';
 import { MAX_SAVED_SECONDS, MAX_SESSIONS } from '../services/timer-config';
@@ -99,6 +100,7 @@ export class SettingsForm {
   private readonly feedback: HTMLElement;
   private readonly content: HTMLElement;
   private readonly element = document.createElement('form');
+  private version = packageVersion;
   private permission: SettingsPermission;
   private theme: HTMLSelectElement;
   private language: HTMLSelectElement;
@@ -131,6 +133,7 @@ export class SettingsForm {
     <div class="settings-feedback" role="alert"></div>
     <button type="button" class="settings-btn settings-discard" hidden data-label="settings.feedback.discard"></button>
     <div class="settings-footer">
+      <small class="settings-version"></small>
       <button type="button" class="settings-btn settings-btn-secondary"></button>
       <button type="submit" class="settings-btn settings-btn-primary"></button>
     </div>`;
@@ -289,8 +292,18 @@ export class SettingsForm {
     }
   }
 
+  /** The running desktop bundle can have a different version from the web build. */
+  setVersion(version: string) {
+    this.version = version;
+    this.element.querySelector<HTMLElement>('.settings-version')!.textContent = i18n.t(
+      'settings.appVersion',
+      { version }
+    );
+  }
+
   /** Translate labels in place to preserve focus and draft values. */
   translate() {
+    this.setVersion(this.version);
     for (const label of this.element.querySelectorAll<HTMLElement>('[data-label]'))
       label.textContent = i18n.t(label.dataset.label!);
     for (const option of this.theme.options) option.textContent = i18n.getThemeName(option.value);

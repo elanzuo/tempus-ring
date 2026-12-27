@@ -4,7 +4,7 @@
 
 Tempus Ring 是一款基于 Tauri 2 和 TypeScript 的跨平台桌面番茄钟。模拟表盘用 100 格刻度显示计时进度，配合数字倒计时和工作轮次提示。
 
-[下载 v0.1.0 预发布版](#下载与安装) · [全部版本](https://github.com/elanzuo/tempus-ring/releases)
+[下载 v0.1.1 预发布版](#下载与安装) · [全部版本](https://github.com/elanzuo/tempus-ring/releases)
 
 <p align="center">
   <img src="./docs/assets/demo.gif" alt="在 macOS 版 Tempus Ring 的独立设置窗口中将专注时长设为 1 分钟，并在计时过程中切换主题" width="800">
@@ -17,13 +17,13 @@ Tempus Ring 是一款基于 Tauri 2 和 TypeScript 的跨平台桌面番茄钟�
 
 ## 下载与安装
 
-请根据系统选择一个安装包。详细安装说明和 SHA-256 校验值见 [v0.1.0 预发布页面](https://github.com/elanzuo/tempus-ring/releases/tag/v0.1.0)。
+请根据系统选择一个安装包。详细安装说明和 SHA-256 校验值见 [v0.1.1 预发布页面](https://github.com/elanzuo/tempus-ring/releases/tag/v0.1.1)。
 
 | 平台 | 下载 | 安装方法 |
 | --- | --- | --- |
-| macOS | [Apple 芯片版（DMG）](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.0/Tempus.Ring_0.1.0_aarch64.dmg) · [Intel 版（DMG）](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.0/Tempus.Ring_0.1.0_x64.dmg) | 在「关于本机」中查看芯片或处理器型号。打开 DMG，将 **Tempus Ring** 拖入「应用程序」文件夹。 |
-| Windows x64 | [EXE](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.0/Tempus.Ring_0.1.0_x64-setup.exe) · [MSI](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.0/Tempus.Ring_0.1.0_x64_en-US.msi) | 双击 EXE 或 MSI，按向导完成安装。请保持联网，以便安装程序在需要时下载 WebView2。 |
-| Linux x86_64 | [DEB](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.0/Tempus.Ring_0.1.0_amd64.deb) · [RPM](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.0/Tempus.Ring-0.1.0-1.x86_64.rpm) · [AppImage](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.0/Tempus.Ring_0.1.0_amd64.AppImage) | Ubuntu 或 Debian 选 DEB，Fedora 选 RPM。免安装运行可选 AppImage。 |
+| macOS | [Apple 芯片版（DMG）](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.1/Tempus.Ring_0.1.1_aarch64.dmg) · [Intel 版（DMG）](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.1/Tempus.Ring_0.1.1_x64.dmg) | 在「关于本机」中查看芯片或处理器型号。打开 DMG，将 **Tempus Ring** 拖入「应用程序」文件夹。 |
+| Windows x64 | [EXE](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.1/Tempus.Ring_0.1.1_x64-setup.exe) · [MSI](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.1/Tempus.Ring_0.1.1_x64_en-US.msi) | 双击 EXE 或 MSI，按向导完成安装。请保持联网，以便安装程序在需要时下载 WebView2。 |
+| Linux x86_64 | [DEB](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.1/Tempus.Ring_0.1.1_amd64.deb) · [RPM](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.1/Tempus.Ring-0.1.1-1.x86_64.rpm) · [AppImage](https://github.com/elanzuo/tempus-ring/releases/download/v0.1.1/Tempus.Ring_0.1.1_amd64.AppImage) | Ubuntu 或 Debian 选 DEB，Fedora 选 RPM。免安装运行可选 AppImage。 |
 
 > 两个 macOS 版本均使用临时签名，尚未经过 Apple 公证。如果 macOS 提示无法验证开发者，请参阅 [Apple 官方指引](https://support.apple.com/zh-cn/102445)。
 
@@ -34,9 +34,9 @@ Tempus Ring 是一款基于 Tauri 2 和 TypeScript 的跨平台桌面番茄钟�
 
 | 安装包 | 命令 |
 | --- | --- |
-| Ubuntu / Debian | `sudo apt install ./Tempus.Ring_0.1.0_amd64.deb` |
-| Fedora | `sudo dnf install ./Tempus.Ring-0.1.0-1.x86_64.rpm` |
-| AppImage | `chmod +x ./Tempus.Ring_0.1.0_amd64.AppImage`<br>`./Tempus.Ring_0.1.0_amd64.AppImage` |
+| Ubuntu / Debian | `sudo apt install ./Tempus.Ring_0.1.1_amd64.deb` |
+| Fedora | `sudo dnf install ./Tempus.Ring-0.1.1-1.x86_64.rpm` |
+| AppImage | `chmod +x ./Tempus.Ring_0.1.1_amd64.AppImage`<br>`./Tempus.Ring_0.1.1_amd64.AppImage` |
 
 </details>
 
