@@ -39,18 +39,28 @@ pub fn run() {
                 }
             })?);
 
-            // Close any open settings window when the main window closes.
-            if let Some(main_window) = app.get_webview_window(commands::window::MAIN_WINDOW_LABEL) {
-                let app_handle = app.handle().clone();
-                main_window.on_window_event(move |event| {
-                    if matches!(event, WindowEvent::Destroyed) {
-                        if let Err(e) = commands::window::destroy_settings_window(&app_handle) {
-                            eprintln!("Failed to close settings window on shutdown: {e}");
-                        }
-                    }
-                });
-            }
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            if window.label() != commands::window::MAIN_WINDOW_LABEL {
+                return;
+            }
+            match event {
+                // Keep the timer and its WebView alive. Explicit quit bypasses window close.
+                #[cfg(desktop)]
+                WindowEvent::CloseRequested { api, .. } => {
+                    api.prevent_close();
+                    if let Err(e) = window.hide() {
+                        eprintln!("Failed to hide main window in tray: {e}");
+                    }
+                }
+                WindowEvent::Destroyed => {
+                    if let Err(e) = commands::window::destroy_settings_window(window.app_handle()) {
+                        eprintln!("Failed to close settings window on shutdown: {e}");
+                    }
+                }
+                _ => {}
+            }
         })
         .invoke_handler(tauri::generate_handler![
             reminder_unavailable,
