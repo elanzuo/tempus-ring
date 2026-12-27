@@ -1,4 +1,5 @@
 import '@/styles/settings-window.css';
+import { getVersion } from '@tauri-apps/api/app';
 import { SettingsForm } from './components/settings-form';
 import { i18n } from './i18n';
 import {
@@ -55,6 +56,11 @@ export class SettingsWindowApp {
       cancel: () => void this.client.sendAction({ type: 'cancel' }),
     });
     this.form.mount(shell);
+    if ('__TAURI_INTERNALS__' in window) {
+      void getVersion()
+        .then((version) => this.form?.setVersion(version))
+        .catch((error) => console.warn('Using web build version in settings', error));
+    }
 
     window.addEventListener('keydown', this.onKeydown);
     window.addEventListener('beforeunload', this.destroy);

@@ -4,9 +4,21 @@ import { expect, test } from '@playwright/test';
 function mockWindowTransport() {
   Object.assign(window, {
     __TAURI_EVENT_PLUGIN_INTERNALS__: { unregisterListener: () => {} },
-    __TAURI_INTERNALS__: { transformCallback: () => 1, invoke: async () => 1 },
+    __TAURI_INTERNALS__: {
+      transformCallback: () => 1,
+      invoke: async (command: string) => (command === 'plugin:app|version' ? '2.3.4-beta.1' : 1),
+    },
   });
 }
+
+test('the dedicated footer shows the running desktop version at minimum size', async ({ page }) => {
+  await page.setViewportSize({ width: 460, height: 420 });
+  await page.addInitScript(mockWindowTransport);
+  await page.goto('/?window=settings');
+  const footer = page.locator('.settings-footer');
+  await expect(footer.getByText('Tempus Ring v2.3.4-beta.1')).toBeInViewport({ ratio: 1 });
+  await expect(footer.getByRole('button', { name: 'Save' })).toBeInViewport({ ratio: 1 });
+});
 
 test('dedicated settings loads its own layout without mounting the timer', async ({ page }) => {
   await page.setViewportSize({ width: 540, height: 460 });
@@ -64,6 +76,9 @@ test('compact timer respects reduced motion and hides editing controls in print'
   await expect(page.locator('.cloudlight-hand')).toHaveCSS('transition-duration', '0s');
   await page.keyboard.press('Control+,');
   await expect(page.locator('#settings-panel')).toBeVisible();
+  const footer = page.locator('.settings-footer');
+  await expect(footer.getByText(/^Tempus Ring v\d+\.\d+\.\d+/)).toBeInViewport({ ratio: 1 });
+  await expect(footer.getByRole('button', { name: 'Save' })).toBeInViewport({ ratio: 1 });
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('#settings-panel')).toBeHidden();
   await expect(page.locator('#timer-display')).toBeVisible();

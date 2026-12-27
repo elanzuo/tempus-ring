@@ -30,6 +30,7 @@
     "running": "計測中"
   },
   "settings": {
+    "appVersion": "Tempus Ring v{version}",
     "feedback": {
       "load": "設定を読み込めないため、初期値を使用します。",
       "preview": "プレビューに失敗しました。もう一度お試しください。",
