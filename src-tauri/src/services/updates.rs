@@ -1,3 +1,4 @@
+mod download;
 mod retry;
 use super::TimerManager;
 use retry::{Failure, Retry};
@@ -330,7 +331,12 @@ impl Updates {
                         return Ok(());
                     }
                 };
-                *pending = Pending::default();
+                let cached = pending.bytes.take();
+                pending.bytes = download::retain_verified(
+                    pending.candidate.as_ref().map(download::identity),
+                    found.as_ref().map(download::identity),
+                    cached,
+                );
                 state.prefs.retry = None;
                 state.prefs.checked = now();
                 state.prefs.available = !state.version.is_empty();
@@ -338,6 +344,10 @@ impl Updates {
                     eprintln!("Cannot save last check: {e}");
                 }
                 pending.candidate = found;
+                if pending.bytes.is_some() {
+                    self.publish(app, &mut state, "ready");
+                    return Ok(());
+                }
                 if pending.candidate.is_none() {
                     let phase = if state.version.is_empty() {
                         "current"
