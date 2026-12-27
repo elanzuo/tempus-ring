@@ -84,8 +84,23 @@ pub fn run() {
         builder = builder.plugin(tauri_plugin_opener::init());
     }
 
-    if let Err(error) = builder.run(tauri::generate_context!()) {
-        eprintln!("Tempus Ring failed to run: {error}");
-        std::process::exit(1);
-    }
+    let app = builder
+        .build(tauri::generate_context!())
+        .unwrap_or_else(|error| {
+            eprintln!("Tempus Ring failed to run: {error}");
+            std::process::exit(1);
+        });
+    app.run(|_app, _event| {
+        // Reopen always targets the timer, even when a settings window is visible.
+        #[cfg(target_os = "macos")]
+        if let tauri::RunEvent::Reopen { .. } = _event {
+            let Some(main) = _app.get_webview_window(commands::window::MAIN_WINDOW_LABEL) else {
+                eprintln!("Cannot reopen Tempus Ring: main window unavailable");
+                return;
+            };
+            if let Err(error) = commands::window::restore_main(&main) {
+                eprintln!("Cannot restore main window from Dock: {error}");
+            }
+        }
+    });
 }

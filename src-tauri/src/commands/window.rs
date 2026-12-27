@@ -4,6 +4,13 @@ use tauri::{AppHandle, Emitter, Manager, Runtime, WebviewUrl, WebviewWindowBuild
 pub const MAIN_WINDOW_LABEL: &str = "main";
 const SETTINGS_WINDOW_CLOSED_EVENT: &str = "settings:window-closed";
 
+/// Restore the existing timer without recreating the webview or resetting its state.
+pub(crate) fn restore_main<R: Runtime>(window: &tauri::WebviewWindow<R>) -> tauri::Result<()> {
+    window.unminimize()?;
+    window.show()?;
+    window.set_focus()
+}
+
 fn settings_label(id: u32) -> String {
     format!("settings-{id}")
 }
